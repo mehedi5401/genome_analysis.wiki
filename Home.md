@@ -2,7 +2,7 @@ Welcome to the genome_analysis wiki!
 
 Which paper you are working with
 
-RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant Enterococcus faecium during growth in human serum (Xinglin et. al.)
+RNA-seq and Tn-seq reveal fitness determinants of vancomycin-resistant Enterococcus faecium during growth in human serum (Zhang et al. BMC Genomics 2017)
 
 The main analyses included in this study are:
 ● Genome assembly on E. faecium
