@@ -1,3 +1,7 @@
+
+![efaecium_flowchart](https://github.com/user-attachments/assets/686d36db-b470-4857-802c-55f2b3deab92)
+
+
 Welcome to the genome_analysis wiki!
 
 ### Background:
