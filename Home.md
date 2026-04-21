@@ -78,7 +78,8 @@ Identifying what genes allow E. faecium to grow in human blood by different prof
 <img alt="project_plan_flowchart_v4" src="https://github.com/user-attachments/assets/2f3f8a86-8c1a-458b-9940-12a900c29c1c" />
 
 # Project Organization Plan
-`
+
+```
 genome_analysis
 ├── code
 │   ├── annotation
@@ -152,4 +153,4 @@ genome_analysis
                 ├── multiqc
                 │   └── rnaseq_multiqc_report_data
                 └── Serum
-`
+```
