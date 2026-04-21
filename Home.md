@@ -154,3 +154,23 @@ genome_analysis
                 │   └── rnaseq_multiqc_report_data
                 └── Serum
 ```
+
+# Schedule checkpoints
+
+### Day 1
+*  Step 1: Run the assembly
+*  Step 4, 5: Run RNA quality check and start trimming
+
+### Day 2
+*  Step 2: Genome Evaluation
+*  Step 3: Genome Annotation
+*  Step 4: Trimmed RNA quality check
+
+### Day 3
+*  Step 6: Mapping
+
+### Day 4
+*  Step 7: Counting
+
+### Day 5
+*  Step 8: Differential Expression check
