@@ -44,7 +44,7 @@ Identifying what genes allow E. faecium to grow in human blood by different prof
 - Estimated Time: 4 hours
 
 ## Step 5: RNA-seq Trimming
-- Description: If step 4 shows adapter presences, trimming is required.
+- Description: If step 4 shows adapter presences, trimming is required. Once trimming is done step 4 repeated for trimmed data
 - Tools: Trimmomatic
 - Input: Raw RNA reads in both blood and serum.
 - Output: Trimmed RNA reads for both blood and serum.
@@ -76,3 +76,78 @@ Identifying what genes allow E. faecium to grow in human blood by different prof
 # Flowchart
 
 <img alt="project_plan_flowchart_v4" src="https://github.com/user-attachments/assets/2f3f8a86-8c1a-458b-9940-12a900c29c1c" />
+
+# Project Organization Plan
+genome_analysis
+├── code
+│   ├── annotation
+│   ├── assembly_evaluation
+│   │   ├── multi_reads_assembly
+│   │   └── pacbio
+│   ├── counting
+│   │   └── rnaseq
+│   ├── data_quality_analysis
+│   │   └── trimmed
+│   ├── differential_expression
+│   │   └── rnaseq
+│   ├── genom_assembly
+│   ├── mapping
+│   └── trimming
+│       └── transcriptomics
+│           └── rna_seq
+├── data
+│   ├── assembly_evaluation
+│   │   └── mummerplot_ref
+│   └── trimming
+│       └── adapters
+└── output
+    ├── annotation
+    ├── assembly
+    │   └── PacBio
+    │       ├── 00-assembly
+    │       ├── 10-consensus
+    │       ├── 20-repeat
+    │       ├── 30-contigger
+    │       └── 40-polishing
+    ├── assembly_evaluation
+    │   └── pacbio
+    │       ├── busco
+    │       │   └── busco_results
+    │       │       ├── logs
+    │       │       ├── prodigal_output
+    │       │       │   └── predicted_genes
+    │       │       │       └── tmp
+    │       │       └── run_lactobacillales_odb10
+    │       │           ├── busco_sequences
+    │       │           │   ├── fragmented_busco_sequences
+    │       │           │   ├── multi_copy_busco_sequences
+    │       │           │   └── single_copy_busco_sequences
+    │       │           └── hmmer_output
+    │       ├── mummer
+    │       └── quast
+    │           ├── aligned_stats
+    │           ├── basic_stats
+    │           ├── contigs_reports
+    │           │   └── minimap_output
+    │           ├── genome_stats
+    │           └── icarus_viewers
+    ├── counting
+    │   └── rnaseq
+    ├── differential_expression
+    │   └── rnaseq
+    ├── mapping
+    │   └── genome_index
+    └── qc
+        ├── genomics
+        │   ├── raw_illumina
+        │   └── trimmed_illumina
+        └── transcriptomics_data
+            ├── BHI
+            ├── multiqc
+            │   └── rnaseq_multiqc_report_data
+            ├── Serum
+            └── trimmed_rna_seq
+                ├── BHI
+                ├── multiqc
+                │   └── rnaseq_multiqc_report_data
+                └── Serum
