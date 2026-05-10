@@ -179,10 +179,12 @@ genome_analysis
 
 ### Reads quality control
 1. How is the quality of your data?
-
 > genome-seq
-- Illumina:
-- - 
+- Illumina: All fastqc check passed
+- PacBio: Median 4k sequence length, GC content around 40%, normally distributed, 6 files contain around 20k reads per file, Q score around Q10
+- bases sequences distribution roughtly equivalent
+- 0 N content, around 10% adapter content
+- Nanopore: quality check skipped
 
 > RNA-seq
 - Raw RNA seq:
@@ -198,22 +200,27 @@ genome_analysis
 -- Per Base Sequence Content: No significant spike for any neclieotide in any position, in a position one avg each base occured around 25% times.
 -- Roughly 50% sequences has around 7% GC contents, (45% for BHI)
 -- 8 out 12(6 BHI+ 6 Serum) samples contains around adapter contains for around 40% sequences 
-> 
+
+Tnseq:
+- Median base length: 51bp, phred quality> Q30
+- Per Base Sequence Content highly fluctuates except base range 10-20
+- No adapter content
 
 2. What can generate the “fails” in FastQC that you observe in your data? Can these cause any problems during subsequent analyses?
-- drop phred quality score below Q20 due to degraded input material, instrument failure, causing introducing false mismatch during alignment, creating false positive during variant calling, increased fragments in de novo assembly
-- A, T, G, C are not roughly equal at every position due to adapter contamination, random hexamer priming bias, transposon sequence causing introducing bias artifact appears only at specific positions
-- Per Sequence GC Content distribution deviates from the theoretical normal curve due to contamination with second organism or foreign reads, PCR-bias or extream GC containing organism resulting some regions having artificially high coverage, wrong genes expression analysis i.e. GC-rich genes appear under-expressed relative to their true abundance as GC bonds are hard to break hence PCR can't make more copy.
-- Too many duplicated reads i.e. more than 20% of reads are duplicated due to PCR over amplification or highly expressed genes (For RNA-this is not an issue) causing over estimation of confidence in variant calling, or misleading coverage in de novo assembly
-- More than 5% of reads contain adapter at any position due to shorter fragments than read size causing more fragmented de novo assembly, alignment failure, variant calling artifacts.
+
+- In RNA seq for, more than 5% adapter present, this failed adapter contains test. I've trimmed to filter the adapter content, otherwise it read can get discarded resulting less gene expression count, may misalign with different gene gene count.
 
 ### Reads preprocessing
 3. How many reads have been discarded after trimming?
+
+For RNA-seq:
+- LEADING:3 TRAILING:3 \
+        SLIDINGWINDOW:4:15 \
+        MINLEN:36
 4. How can this affect your future analyses and results?
 5. How is the quality of your data after trimming?
-6. What quality threshold did you choose for the leading/trailing/slidingwindow
-parameters, and why?
-Genome and Metagenome Assembly
+6. What quality threshold did you choose for the leading/trailing/sliding window parameters, and why?
+### Genome and Metagenome Assembly
 7. What information can you get from the plots and reports given by the assembler (if
 you get any)?
 8. What intermediate steps generate informative output about the assembly?
@@ -225,11 +232,11 @@ think that is?
 large k-mer?
 12. Some assemblers can include a read-correction step before doing the assembly.
 What is this step doing?
-Assembly evaluation
+### Assembly evaluation
 13. How does your assembly compare with the reference assembly? What could have
 caused the differences?
 14. Do you think your assembly is better/worse than the public one?
-Annotation
+### Annotation
 15. What types of features are detected by the software? Would you trust the prediction
 of some features over others and why?
 16. How can you evaluate the quality of the obtained functional annotation?
@@ -237,15 +244,15 @@ of some features over others and why?
 same number of features as the authors? How do they differ?
 18. How many genes are annotated as ‘hypothetical protein’? Why is that so? How
 would you tackle that problem?
-Mapping
+### Mapping
 19. What percentage of your reads map back to your contigs? Why do you think that is?
 20. What do you interpret from your read coverage differences across the genome?
 21. Do you see big differences between replicates?
-Read counting
+### Read counting
 22. What is the distribution of the counts per gene (plot a histogram of read counts per
 gene)? Are most genes expressed? How many counts would indicate that a gene is
 expressed?
-Expression analyses
+### Expression analyses
 23. If your expression results differ from those in the published article, why could it be?
 24. How do the different samples and replicates cluster together?
 25. How did you sort your differential expression results? Why?
