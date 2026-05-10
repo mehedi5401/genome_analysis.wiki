@@ -197,11 +197,16 @@ genome_analysis
 -- per base phred score varies 30-40
 -- Per Base Sequence Content: No significant spike for any neclieotide in any position, in a position one avg each base occured around 25% times.
 -- Roughly 50% sequences has around 7% GC contents, (45% for BHI)
-
+-- 8 out 12(6 BHI+ 6 Serum) samples contains around adapter contains for around 40% sequences 
 > 
 
-2. What can generate the “fails” in FastQC that you observe in your data? Can these
-cause any problems during subsequent analyses?
+2. What can generate the “fails” in FastQC that you observe in your data? Can these cause any problems during subsequent analyses?
+- drop phred quality score below Q20 due to degraded input material, instrument failure, causing introducing false mismatch during alignment, creating false positive during variant calling, increased fragments in de novo assembly
+- A, T, G, C are not roughly equal at every position due to adapter contamination, random hexamer priming bias, transposon sequence causing introducing bias artifact appears only at specific positions
+- Per Sequence GC Content distribution deviates from the theoretical normal curve due to contamination with second organism or foreign reads, PCR-bias or extream GC containing organism resulting some regions having artificially high coverage, wrong genes expression analysis i.e. GC-rich genes appear under-expressed relative to their true abundance as GC bonds are hard to break hence PCR can't make more copy.
+- Too many duplicated reads i.e. more than 20% of reads are duplicated due to PCR over amplification or highly expressed genes (For RNA-this is not an issue) causing over estimation of confidence in variant calling, or misleading coverage in de novo assembly
+- More than 5% of reads contain adapter at any position due to shorter fragments than read size causing more fragmented de novo assembly, alignment failure, variant calling artifacts.
+
 ### Reads preprocessing
 3. How many reads have been discarded after trimming?
 4. How can this affect your future analyses and results?
