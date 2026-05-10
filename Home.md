@@ -213,13 +213,23 @@ Tnseq:
 ### Reads preprocessing
 3. How many reads have been discarded after trimming?
 
-For RNA-seq:
-- LEADING:3 TRAILING:3 \
-        SLIDINGWINDOW:4:15 \
-        MINLEN:36
+- [Trimming Statistics](QC-Summary#trimming-statistics--rna-seq)
+
 4. How can this affect your future analyses and results?
+
+- No significant downstream impact as retain reads > 20M for both medium have well depth
+
 5. How is the quality of your data after trimming?
+RNA-Seq
+- Adapter content < 5%
+- Most reads are 100bp size some are around 60bp
+
 6. What quality threshold did you choose for the leading/trailing/sliding window parameters, and why?
+- LEADING:3==TRAILING:3: ,Q3 = ~50% error rate — extremely low quality
+- SLIDINGWINDOW:4:15 to keep more reads than perfect base accuracy balancing rather than being too conservative(6:20) or too aggresive(3:25)
+- MINLEN:36 standard, > aligners use seed regions of ~20–30bp as read shorter than the seed length cannot be placed uniquely
+- higher length i.e. 50 or > only keep reads that can align confidently
+
 ### Genome and Metagenome Assembly
 7. What information can you get from the plots and reports given by the assembler (if
 you get any)?
