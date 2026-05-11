@@ -231,17 +231,34 @@ RNA-Seq
 - higher length i.e. 50 or > only keep reads that can align confidently
 
 ### Genome and Metagenome Assembly
-7. What information can you get from the plots and reports given by the assembler (if
-you get any)?
+7. What information can you get from the plots and reports given by the assembler (if you get any)?
+- Histogram of raw reads: skewed to left, high frequency of short reads
+- Histogram of corrected reads: normally distributed
+- Histogram of corrected-trimmed reads
+- Kmer frequency histogram: high frequency around 50
+raw:
+--   Found 100836 reads.
+--   Found 533813323 bases (190.64 times coverage).
+
+after correction:
+--   Found 11706 reads.
+--   Found 99959239 bases (35.69 times coverage).
+
+after trmming:
+--   Found 11659 reads.
+--   Found 95118747 bases (33.97 times coverage).
+
+-- Found 835324 overlaps for 11659 reads; 89177 reads have no overlaps.
+--   contigs:      9 sequences, total length 3104245 bp (including 0 repeats of total length 0 bp).
+--   bubbles:      1 sequences, total length 15021 bp.
+--   unassembled:  48 sequences, total length 234696 bp.
+
 8. What intermediate steps generate informative output about the assembly?
 9. How many contigs do you expect? How many do you obtain?
-10. Do you expect the same result between different assemblers, for the same data? If
-you tried different assemblers, what differences do you see in the result and why do you
-think that is?
-11. What are the k-mers? What are the problems and benefits of choosing a small or a
-large k-mer?
-12. Some assemblers can include a read-correction step before doing the assembly.
-What is this step doing?
+10. Do you expect the same result between different assemblers, for the same data? If you tried different assemblers, what  differences do you see in the result and why do you think that is?
+11. What are the k-mers? What are the problems and benefits of choosing a small or a large k-mer?
+12. Some assemblers can include a read-correction step before doing the assembly. What is this step doing?
+
 ### Assembly evaluation
 13. How does your assembly compare with the reference assembly? What could have
 caused the differences?
