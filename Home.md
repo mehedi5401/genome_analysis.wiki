@@ -225,17 +225,27 @@ RNA-Seq
 - Most reads are 100bp size some are around 60bp
 
 6. What quality threshold did you choose for the leading/trailing/sliding window parameters, and why?
-- LEADING:3==TRAILING:3: ,Q3 = ~50% error rate — extremely low quality
+- LEADING:3==TRAILING:3: ,trimmed untill base quality > Q3 (~50% error rate — extremely low quality)
 - SLIDINGWINDOW:4:15 to keep more reads than perfect base accuracy balancing rather than being too conservative(6:20) or too aggresive(3:25)
 - MINLEN:36 standard, > aligners use seed regions of ~20–30bp as read shorter than the seed length cannot be placed uniquely
 - higher length i.e. 50 or > only keep reads that can align confidently
 
 ### Genome and Metagenome Assembly
 7. What information can you get from the plots and reports given by the assembler (if you get any)?
-- Histogram of raw reads: skewed to left, high frequency of short reads
-- Histogram of corrected reads: normally distributed
-- Histogram of corrected-trimmed reads
-- Kmer frequency histogram: high frequency around 50
+
+- Histogram of raw reads: skewed to left, high frequency of short reads with length range 1000-1554
+- Histogram of corrected reads: normally distributed i.e. most reads lies around avg length range 7287-7705
+- Histogram of corrected-trimmed reads: normally distributed with most reads lies around 7401-7800 length range
+- Kmer size: 22 (selected automatically by canu based on sequencing technology, error rate, genome size)
+- Kmer frequency histogram for correctd-trimmed: highest in range 30-37-> meaning 30 to 37 number of k-mers apeared in 502752 number of reads
+
+-- Found 835324 overlaps for 11659 reads; 89177 reads have no overlaps.
+--   contigs:      9 sequences, total length 3104245 bp (including 0 repeats of total length 0 bp).
+--   bubbles:      1 sequences, total length 15021 bp.
+--   unassembled:  48 sequences, total length 234696 bp.
+
+8. What intermediate steps generate informative output about the assembly?
+
 raw:
 --   Found 100836 reads.
 --   Found 533813323 bases (190.64 times coverage).
@@ -248,21 +258,89 @@ after trmming:
 --   Found 11659 reads.
 --   Found 95118747 bases (33.97 times coverage).
 
--- Found 835324 overlaps for 11659 reads; 89177 reads have no overlaps.
---   contigs:      9 sequences, total length 3104245 bp (including 0 repeats of total length 0 bp).
---   bubbles:      1 sequences, total length 15021 bp.
---   unassembled:  48 sequences, total length 234696 bp.
-
-8. What intermediate steps generate informative output about the assembly?
 9. How many contigs do you expect? How many do you obtain?
+
+Expected 7, but got 9
+
 10. Do you expect the same result between different assemblers, for the same data? If you tried different assemblers, what  differences do you see in the result and why do you think that is?
+- It is expected that for same data different assembler produce different result as different assemblers have different algorithm, different intermediate data structure.
+
+- [Canu vs Flye assembly comparision](canu_vs_flye#Assembly Comparison: Canu vs Flye)
+
 11. What are the k-mers? What are the problems and benefits of choosing a small or a large k-mer?
+
+A k-mer is every possible substring of length k in the reads.
+Small k-mer:
+Benefits
+
+- More k-mers per read, better coverage depth
+- Tolerant of sequencing errors (less likely a single error destroys a unique match)
+- Lower memory usage
+- Better sensitivity for finding overlaps
+
+Problems
+
+- Short k-mers appear by chance in many places → high collision rate
+- Can't distinguish repetitive regions — a 15-mer might match thousands of genome locations
+- Assemblies become fragmented and tangled at repeats
+
+Large K-mers:
+Benefits
+- Resolves repeats better → longer, more contiguous assemblies
+
+
+Problems
+
+- A single sequencing error anywhere in the k-mer destroys it entirely
+- Misses overlaps in low-coverage regions
+- Much higher memory usage
+
 12. Some assemblers can include a read-correction step before doing the assembly. What is this step doing?
+
+- A read is corrected when Canu finds enough other reads overlapping it to build a consensus and fix errors
+- Canu needs a minimum number of overlapping reads at every position to confidently correct. If a region has enough support it gets corrected.
+- A read is rescued when it doesn't have enough overlapping reads to be properly corrected — but it is long enough to be worth keeping anyway
+
 
 ### Assembly evaluation
 13. How does your assembly compare with the reference assembly? What could have
 caused the differences?
+
+From the paper:
+used celera assembler which uses overlap layout concensus
+This resulted in a closed chromosomal sequence of 2,765,010 nt and 6 complete plasmids sequences, with sizes ranging between 9.3 kbp and 223.7 kbp
+Paper got 15 contings
+
+Largest contig:
+Paper assembly:   2,765,010 bp  (chromosome)
+My assembly: 2,762,475 bp  (tig00000001)
+Difference:      2,535 bp  (0.09%)
+
+From my analysis:
+tig00000001     2762475 
+tig00000002     199382  
+tig00000003     22772   
+tig00000004     14734   
+tig00000005     40013   
+tig00000006     15013   
+tig00000007     16044   
+tig00000008     15428   
+tig00000009     24948   
+tig00000012     4225
+
+199.3kb to 4.2kb contigs could be plasmids
+I got 10 contigs
+
+why I got less contigs:
+Canu is good at resolving repeat.
+Canu searches specifically for reads long enough to span across the full repeat and uses those bridging reads to confidently join the two sides — Celera simply broke the contig whenever it encountered ambiguity it couldn't resolve.
+
 14. Do you think your assembly is better/worse than the public one?
+
+In terms of number of contigs:
+My assembly is better than public.
+However in term largest contig size, my assembly is almost similar to the public one.
+
 ### Annotation
 15. What types of features are detected by the software? Would you trust the prediction
 of some features over others and why?
