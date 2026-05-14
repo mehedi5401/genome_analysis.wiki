@@ -344,14 +344,47 @@ However in term largest contig size, my assembly is almost similar to the public
 ### Annotation
 15. What types of features are detected by the software? Would you trust the prediction
 of some features over others and why?
+
+CDS: 3093
+tRNA: 70
+tmRNA: 1
+
+tRNA matches both structure and sequence, tmRNA only one per bacteria
+cds: some does not found in database, hypothetical protein, only predicted based on ORF, less reliable
+
 16. How can you evaluate the quality of the obtained functional annotation?
+
+- By checking if essentials features are presents or not.
+- Rate of ‘hypothetical protein’ higher is not good.
+
 17. How many features of each kind are detected in your contigs? Do you detect the
 same number of features as the authors? How do they differ?
+
+CDS: 3093
+tRNA: 70
+tmRNA: 1
+
 18. How many genes are annotated as ‘hypothetical protein’? Why is that so? How
 would you tackle that problem?
+
+1361 out of 3093 ~ 44%
+
+Which is not good.
+
+Then found in the log:
+> Not using genus-specific database.
+
+Fix the database then:
+Total CDS:       3093
+Named:           2374
+Hypothetical:    719 (23.2%)
+
 ### Mapping
 19. What percentage of your reads map back to your contigs? Why do you think that is?
+
+
 20. What do you interpret from your read coverage differences across the genome?
+
 21. Do you see big differences between replicates?
 ### Read counting
 22. What is the distribution of the counts per gene (plot a histogram of read counts per
