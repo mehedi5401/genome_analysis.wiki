@@ -382,20 +382,60 @@ Hypothetical:    719 (23.2%)
 ### Mapping
 19. What percentage of your reads map back to your contigs? Why do you think that is?
 
+BHI:
+ERR1797972_flagstat.txt:39114137 + 0 mapped (98.66% : N/A)
+ERR1797973_flagstat.txt:36406428 + 0 mapped (98.69% : N/A)
+ERR1797974_flagstat.txt:34269474 + 0 mapped (98.68% : N/A)
+
+Serum:
+ERR1797969_flagstat.txt:37463053 + 0 mapped (98.30% : N/A)
+ERR1797970_flagstat.txt:39652058 + 0 mapped (98.37% : N/A)
+ERR1797971_flagstat.txt:39621879 + 0 mapped (98.34% : N/A)
+
+Most reads found their place in assembly but few reads dont which may be
+- Reads from assembly gaps
+- Reads from unassembled sequences
+- Highly repetitive reads
+- Sequencing errors
 
 20. What do you interpret from your read coverage differences across the genome?
 
+High coverage region correspond to highly expressed genes, low coverage regions are lowly expressed and zero coverage regions reveal either assembly gaps or genes completely inactive under the conditions.
+
+
 21. Do you see big differences between replicates?
+
+### Serum
+| ERR1797969 | ERR1797970 | ERR1797971 |
+|---|---|---|
+| ![](genome_coverage_histogram69) | ![](genome_coverage_histogram70) | ![](genome_coverage_histogram71) |
+
+### BHI
+| ERR1797972 | ERR1797973 | ERR1797974 |
+|---|---|---|
+| ![](genome_coverage_histogram72) | ![](genome_coverage_histogram73) | ![](genome_coverage_histogram74) |
+
+
 ### Read counting
 22. What is the distribution of the counts per gene (plot a histogram of read counts per
 gene)? Are most genes expressed? How many counts would indicate that a gene is
 expressed?
+
+
+
 ### Expression analyses
 23. If your expression results differ from those in the published article, why could it be?
+
+
 24. How do the different samples and replicates cluster together?
+
+
 25. How did you sort your differential expression results? Why?
-26. Do you need a normalization step? What would you normalize against? Does DESeq
-do it?
+
+
+26. Do you need a normalization step? What would you normalize against? Does DESeq do it?
+
+
 27. What would you do to increase the statistical power of your expression analysis?
 
 
