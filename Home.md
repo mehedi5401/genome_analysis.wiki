@@ -543,10 +543,50 @@ High power = detect real DE genes confidently in "gene is truly different and we
 
 1. Genome assembly with Nanopore and Illumina reads
 1. Which assembly is more suitable for downstream analyses? Why?
-2. What is the size of the largest contig of each assembly?
-3. Which assembly do you think is more accurate?
-4. Compare total assembly length to known/expected genome size.
+Illumina+Nanopore:
+contigs                    16
+Largest contig               840748    
+Total length                 3134737 
+Reference length             3168410   
+N50                          488217
+misassemblies              4         
+misassembled contigs       2         
+Misassembled contigs length  109519    
 
+Pacbio:
+contigs                    10      
+Largest contig               2762475     
+Total length                 3115034     
+Reference length             3168410    
+N50                          2762475     
+misassemblies              6           
+misassembled contigs       4           
+Misassembled contigs length  269557       
+
+Pacbio is better as more continuous, for gene expression if RNASeq reads needs continuous genes otherwise it is dropped resulting lose of expression count.
+
+2. What is the size of the largest contig of each assembly?
+
+Illumina+Nanopore:
+Largest contig               840748  
+Pacbio:
+Largest contig               2762475    
+
+3. Which assembly do you think is more accurate?
+
+Illumina+Nanopore is more accurate
+PacBio:            6 misassemblies, 269,557 bp wrong
+Illumina+Nanopore: 4 misassemblies, 109,519 bp wrong
+
+
+4. Compare total assembly length to known/expected genome size.
+Illumina+Nanopore: 
+Total length                 3134737 
+Reference length             3168410   
+
+Pacbio: 
+Total length                 3115034     
+Reference length             3168410    
 
 2. Assembly evaluation extra methods (BUSCO and Mummerplot/ACT) (note that
 for Mummerplot/ACT you need to use the one you didn’t use for the basic analysis)
