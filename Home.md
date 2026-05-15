@@ -421,23 +421,122 @@ High coverage region correspond to highly expressed genes, low coverage regions 
 gene)? Are most genes expressed? How many counts would indicate that a gene is
 expressed?
 
+Most genes are not expressed
 
+![](ERR1797969_count_histogram.png)
+
+How many counts would indicate that a gene is expressed?
+Count per million: 1 count per million reads, for example,
+Gene with 50 counts in a 25M read library:
+CPM = (50 / 25,000,000) × 1,000,000 = 2 CPM, so we consider it expressed
 
 ### Expression analyses
 23. If your expression results differ from those in the published article, why could it be?
 
+My result:
+Genes loaded: 3093 
+Samples loaded: 6 
+Genes after filtering: 2913 
+Total DE genes (padj < 0.05): 2296  ~ 78%
+Upregulated in Serum (padj < 0.05, log2FC > 1): 631 
+Downregulated in Serum (padj < 0.05, log2FC < -1): 612 
+
+Paper:
+860 genes exhibited significantly
+with q < 0.001 and a fold change in expression of >2 (equivalent to log2FC > 1) or <0.5 (equivalent to log2FC < -1)
+
+So we used same threshold but different statistical significance.
+
+Left out genes:
+2296 - 1243 = 1053 genes
+
+These genes:
+- They are statistically significant but less less than 2× fold change
+
+So the difference is due to statistical significance difference.
+
+With: pajd< 0.001
+
+Total DE genes (padj < 0.001): 2019 
+Upregulated in Serum (padj < 0.001, log2FC > 1): 611 
+Downregulated in Serum (padj < 0.001, log2FC < -1): 583
+
+Could be due to:
+- different assembly
+- different annotation
+- different mapping
 
 24. How do the different samples and replicates cluster together?
 
+![](2026-05-15_17-30.png)
+
+- PC2 0%, variance within a medium is not important
+- PC1, 100%, variance accross the the mediums are very important
+- samples clustered clearly seperately indicating strong different between two mediums
 
 25. How did you sort your differential expression results? Why?
 
+> res <- res[order(res$padj), ]
+- Sorted all genes from most significant to least significant so I can easily find the genes with the strongest statistical evidence
 
 26. Do you need a normalization step? What would you normalize against? Does DESeq do it?
 
+- Normalization was needed due to different sequencing depth i.e. 
+Serum_3     26,016,619
+BHI_3       22,118,508
+So for I could get  more count for a gene X in serum than to BHI due to the fact that serium has more reads than BHI.
+
+Count normalization was done against the average expression (geometric mean) of every gene across your entire experiment.
+
+For example:
+Count:
+Gene              BHI_1   BHI_2   BHI_3   Ser_1   Ser_2   Ser_3
+IBPFAHIO_00006    1438    1320    1290    2100    2050    2200
+IBPFAHIO_00009    1045     980    1010     890     920     870
+IBPFAHIO_00013    8707    8200    8500    4100    4300    4050
+
+Geometric mean:
+IBPFAHIO_00006: (1438 × 1320 × 1290 × 2100 × 2050 × 2200)^(1/6) = 1724
+IBPFAHIO_00009: (1045 × 980 × 1010 × 890 × 920 × 870)^(1/6) = 952
+IBPFAHIO_00013: (8707 × 8200 × 8500 × 4100 × 4300 × 4050)^(1/6) = 6044
+
+Gene               BHI_1        BHI_2        BHI_3        Ser_1        Ser_2        Ser_3
+IBPFAHIO_00006:  1438/1724    1320/1724    1290/1724    2100/1724    2050/1724    2200/1724
+                 = 0.83       = 0.77       = 0.75       = 1.22       = 1.19       = 1.28
+
+IBPFAHIO_00009:  1045/952     980/952      1010/952     890/952      920/952      870/952
+                 = 1.10       = 1.03       = 1.06       = 0.93       = 0.97       = 0.91
+
+IBPFAHIO_00013:  8707/6044    8200/6044    8500/6044    4100/6044    4300/6044    4050/6044
+                 = 1.44       = 1.36       = 1.41       = 0.68       = 0.71       = 0.67
+
+BHI_1 ratios:   0.83,  1.10,  1.44  → median = 1.10
+BHI_2 ratios:   0.77,  1.03,  1.36  → median = 1.03
+BHI_3 ratios:   0.75,  1.06,  1.41  → median = 1.06
+Ser_1 ratios:   1.22,  0.93,  0.68  → median = 0.93
+Ser_2 ratios:   1.19,  0.97,  0.71  → median = 0.97
+Ser_3 ratios:   1.28,  0.91,  0.67  → median = 0.91
+
+Gene               BHI_1         BHI_2         BHI_3         Ser_1         Ser_2         Ser_3
+IBPFAHIO_00006:  1438/1.10     1320/1.03     1290/1.06     2100/0.93     2050/0.97     2200/0.91
+                 = 1307        = 1282        = 1217        = 2258        = 2113        = 2418
+
+IBPFAHIO_00009:  1045/1.10      980/1.03     1010/1.06      890/0.93      920/0.97      870/0.91
+                 = 950          = 951        = 953          = 957         = 948         = 956
+
+IBPFAHIO_00013:  8707/1.10     8200/1.03     8500/1.06     4100/0.93     4300/0.97     4050/0.91
+                 = 7915        = 7961        = 8019        = 4409        = 4433        = 4451
+
+>norm_counts <- counts(dds, normalized = TRUE)
+DESeq did it.
 
 27. What would you do to increase the statistical power of your expression analysis?
+Low power = miss real DE genes (false negatives) in words "gene is truly different but we couldn't detect it"
+High power = detect real DE genes confidently in "gene is truly different and we found it"
 
+- more data -> more replicates
+- higher sequencing depth -> more reads per sample
+- smart filter using expression knowledge: instead of setting hard coded filtering threshold for all genes, we can use already known knowledge to retain genes that are consistently expressed.
 
 --------------
 
@@ -447,6 +546,8 @@ expressed?
 2. What is the size of the largest contig of each assembly?
 3. Which assembly do you think is more accurate?
 4. Compare total assembly length to known/expected genome size.
+
+
 2. Assembly evaluation extra methods (BUSCO and Mummerplot/ACT) (note that
 for Mummerplot/ACT you need to use the one you didn’t use for the basic analysis)
 1. Which BUSCO dataset did you use in your analysis and why?
@@ -456,6 +557,8 @@ marked as fragmented?
 present, and what is the function of this gene?
 4. How did you filter the alignments for your synteny plot?
 5. What type of rearrangements can you see in your synteny plot?
+
+
 3. Annotation refinement
 1. Pick one protein annotated by EggNOG and further investigate its predicted
 function. Use the available information such as the orthologous group (OG)
@@ -473,6 +576,8 @@ pathways, focus on one that seems to be partially incomplete (missing one or
 a few genes) and see if the gene/genes missing can be found by other
 methods (blast…). Do you think the pathway could still be functional? Has this
 absence been reported in closely related strains or species?
+
+
 4. Plasmid identification
 1. Based on your BLAST results, how many total plasmids did you identify in
 your E. faecium (canu) assembly? Assemblers sometimes break a single true
@@ -493,6 +598,8 @@ tig number you chose to search.
 4. Looking at the E745 strain hit from the BLAST search you just performed,
 what is the exact Accession Number and the Percentage Identity? Provide a
 screenshot that displays both of these values for your specific hit.
+
+
 5. SNP calling
 1. Explain the structure of a VCF file.
 2. How did you filter the VCF table?
@@ -500,6 +607,8 @@ screenshot that displays both of these values for your specific hit.
 4. What is the transition/transversion ratio of your dataset?
 5. What does the SNP distribution look like across the reference genome? Do
 some regions have more SNPs than others? Why do you think that is?
+
+
 6. Evaluating antibiotic resistance potential
 1. How many antibiotics is the strain predicted to be resistant to? And sensitive?
 2. Which mutation in the gene gyrA confers resistance to nalidixic acid and
@@ -507,6 +616,8 @@ ciprofloxacin? And in the gene parC?
 3. Which mapping method uses ResFinder?
 4. Why is it important to evaluate the antibiotic resistance potential of a bacterial
 strain?
+
+
 7. Identify essential genes for growth in human serum based on the Tn-Seq data
 analysis.
 1. How did the authors get the data from the Tn-Seq analysis? What type of
@@ -515,6 +626,8 @@ data is it?
 3. Which genes seem to be important for E. faecium to grow in human serum?
 Attach a plot that supports your conclusion, analyze it and explain briefly your
 workflow.
+
+
 8. Polishing the assembly with Illumina reads.
 1. What types of corrections were made?
 2. How many corrections of each type were made?
