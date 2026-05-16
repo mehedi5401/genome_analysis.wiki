@@ -541,7 +541,7 @@ High power = detect real DE genes confidently in "gene is truly different and we
 --------------
 
 
-1. Genome assembly with Nanopore and Illumina reads
+#### 1. Genome assembly with Nanopore and Illumina reads
 1. Which assembly is more suitable for downstream analyses? Why?
 Illumina+Nanopore:
 contigs                    16
@@ -588,37 +588,101 @@ Pacbio:
 Total length                 3115034     
 Reference length             3168410    
 
-2. Assembly evaluation extra methods (BUSCO and Mummerplot/ACT) (note that
+#### 2. Assembly evaluation extra methods (BUSCO and Mummerplot/ACT) (note that
 for Mummerplot/ACT you need to use the one you didn’t use for the basic analysis)
 1. Which BUSCO dataset did you use in your analysis and why?
+
+lactobacillales_odb10 because Enterococcus belongs to the order Lactobacillales.
+
 2. Identify one BUSCO gene marked as “Fragmented”. Why do you think it was
 marked as fragmented?
+
+9284at186826    Fragmented      tig00000001     1416849 1416013 -       442.9   246     https://v10-1.orthodb.org/?query=9284at186826   tRNA modification GTPase MnmE
+25560at186826   Fragmented      tig00000001     838195  837452  -       209.0   171     https://v10-1.orthodb.org/?query=25560at186826  Glycosyl transferase, family 1
+46291at186826   Fragmented      tig00000001     246553  246756  +       55.7    50      https://v10-1.orthodb.org/?query=46291at186826  SAM-dependent methyltransferase
+52116at186826   Fragmented      tig00000001     247504  248370  +       180.0   137     https://v10-1.orthodb.org/?query=52116at186826  GTP cyclohydrolase 1 type 2/Nif3
+56854at186826   Fragmented      tig00000001     821421  821161  -       71.6    58      https://v10-1.orthodb.org/?query=56854at186826  Ribosomal silencing factor RsfS
+
+it could be due to:
+- partial match on one contig, partial in another contig
+- gene may be truncated during assembly again partial match
+- Sequencing error inside the gene
+
 3. Identify one BUSCO gene marked as “Multi-copy.” How many copies are
 present, and what is the function of this gene?
+
+22410at186826  tig00000001  2324799  2325818  glycerol-3-phosphate
+22410at186826  tig00000001  2549029  2550054  glycerol-3-phosphate
+44746at186826  tig00000001  1063228  1064238  peptidylprolyl
+44746at186826  tig00000001  1958525  1959436  peptidylprolyl
+61889at186826  tig00000001  664731   664204   Dihydrofolate
+61889at186826  tig00000001  78246    78764    Dihydrofolate
+6253at186826   tig00000001  1461068  1459503  GMP
+6253at186826   tig00000002  76096    74483    GMP
+
+
 4. How did you filter the alignments for your synteny plot?
+
+- Alignments were filtered using delta-filter with
+the -r and -q flags, which retain only the single
+best alignment for each position in both the
+reference and query genomes respectively.
+
 5. What type of rearrangements can you see in your synteny plot?
 
 
-3. Annotation refinement
-1. Pick one protein annotated by EggNOG and further investigate its predicted
-function. Use the available information such as the orthologous group (OG)
-assignment, associated KEGG pathways and KEGG reactions to better
-understand its possible biological role. Pick a few of the IDs, explain what
-they represent and if they contribute in some way to the functional
-classification of the protein.
+![](E745_vs_ref_dotplot_layout.png)
+
+One translocation observed.
+
+#### 3. Annotation refinement
+1. Pick one protein annotated by EggNOG and further investigate its predicted function. Use the available information such as the orthologous group (OG) assignment, associated KEGG pathways and KEGG reactions to better understand its possible biological role. Pick a few of the IDs, explain what they represent and if they contribute in some way to the functional classification of the protein.
+
+> IBPFAHIO_00440  1104325.M7W_1864        1.14e-168       471.0   COG0284@1|root,COG0284@2|Bacteria,1TPPH@1239|Firmicutes,4HAJ2@91061|Bacilli,4AZ63@81852|Enterococcaceae 1239|Firmicutes F       Catalyzes the decarboxylation of orotidine 5'- monophosphate (OMP) to uridine 5'-monophosphate (UMP)     pyrF    GO:0003674,GO:0003824,GO:0004590,GO:0005488,GO:0005515,GO:0005575,GO:0005622,GO:0005623,GO:0005737,GO:0005829,GO:0006139,GO:0006206,GO:0006207,GO:0006220,GO:0006221,GO:0006725,GO:0006753,GO:0006793,GO:0006796,GO:0006807,GO:0008150,GO:0008152,GO:0009058,GO:0009112,GO:0009117,GO:0009165,GO:0009218,GO:0009220,GO:0009259,GO:0009260,GO:0009987,GO:0016829,GO:0016830,GO:0016831,GO:0018130,GO:0019438,GO:0019637,GO:0019693,GO:0019856,GO:0034641,GO:0034654,GO:0042802,GO:0044237,GO:0044238,GO:0044249,GO:0044271,GO:0044281,GO:0044424,GO:0044444,GO:0044464,GO:0046112,GO:0046390,GO:0046483,GO:0055086,GO:0071704,GO:0072527,GO:0072528,GO:0090407,GO:1901135,GO:1901137,GO:1901293,GO:1901360,GO:1901362,GO:1901564,GO:1901566,GO:1901576        4.1.1.23        ko:K01591       ko00240,ko01100,map00240,map01100       M00051  R00965  RC00409 ko00000,ko00001,ko00002,ko01000  --       -       OMPdecase
+
+- Gene name: pyrF
+- COG category F = Nucleotide transport and metabolism, this gene is involved in making/processing nucleotides.
+- GO:0004590  → orotidine-5'-phosphate decarboxylase activity (molecular function)
+- GO:0006221  → pyrimidine nucleotide biosynthesis (biological process)
+- GO:0005737  → cytoplasm (cellular component)
+- ko00240   → Pyrimidine metabolism (KEGG pathway)
+- ko01100   → Metabolic pathways (global map)
+
+https://www.kegg.jp/entry/K01591
+
+Gene IBPFAHIO_00440 encodes pyrF, an OMP decarboxylase. It catalyses one step in pyrimidine biosynthesis (making UMP from OMP), which is essential for producing RNA and DNA nucleotides. It is a highly conserved, ancient gene found across all bacteria, classified under COG category F (nucleotide metabolism) and KEGG pathway ko00240 (pyrimidine metabolism).
+
 2. The strain of E. faecium that is studied in this paper is predicted to be
 resistant to vancomycin. How many of the genes that belong to the operon
 that confers resistance to vancomycin can be found in the annotation
 provided by eggnog? If you could not find all of them, which other resources
 could you use to do it?
+
+https://www.kegg.jp/entry/map01502https://www.kegg.jp/entry/map01502
+
+LocusTag        GeneName        Description     COG
+IBPFAHIO_01407  vanR  Transcriptional  regulatory  protein,  C                  terminal  K
+IBPFAHIO_01447  vanZ  VanZ             like        family    V                            
+IBPFAHIO_03019  vanS  His              Kinase      A         (phosphoacceptor)  domain    T
+IBPFAHIO_03024  vanZ  VanZ             like        family    V                            
+IBPFAHIO_03059  vanS  His              Kinase      A         (phosphoacceptor)  domain    T
+
+- Eggnog is general purpose databas, We can use other specialized resistent gene database
+
 3. Use KEGG Mapper to evaluate the completeness of relevant metabolic
 pathways, focus on one that seems to be partially incomplete (missing one or
 a few genes) and see if the gene/genes missing can be found by other
 methods (blast…). Do you think the pathway could still be functional? Has this
 absence been reported in closely related strains or species?
 
+![](map01502_20260517_004047.png)
 
-4. Plasmid identification
+Blast match for gene vanH:
+sco:SCO3594     IBPFAHIO_03060  61.392  316     1.18e-146       413
+
+IBPFAHIO_03060  1461580.CCAS010000079_gene4234  8.08e-189       529.0   COG1052@1|root,COG1052@2|Bacteria,1TSZ6@1239|Firmicutes,4HH0S@91061|Bacilli,1ZHDC@1386|Bacillus     1239|Firmicutes CH      D-isomer specific 2-hydroxyacid dehydrogenase, NAD binding domain       ldhA    -       1.1.1.28   ko:K03778,ko:K18347      ko00620,ko01120,ko01502,ko02020,map00620,map01120,map01502,map02020     M00651  R00704  RC00044 ko00000,ko00001,ko00002,ko01000,ko01504     -       -       -       2-Hacid_dh,2-Hacid_dh_C
+
+#### 4. Plasmid identification
 1. Based on your BLAST results, how many total plasmids did you identify in
 your E. faecium (canu) assembly? Assemblers sometimes break a single true
 plasmid into multiple smaller contigs. Did you find evidence of a single
@@ -627,52 +691,50 @@ Choose one specific case study. State the exact tig numbers involved, and
 explain the analyses that you performed to prove these separate contigs
 actually belong to the same plasmid. Provide screenshots of your results to
 support your explanation.
+
 2. Based on your (canu) assembly output, which specific contigs did you identify
 as circular plasmids? Please list their exact tig numbers and provide a
 screenshot of your terminal showing the circularity evidence.
+
 3. Select one of the circular contigs that you identified as a plasmid in Q2a. Run
 a BLAST search against Enterococcus faecium using the sequence from that
 specific contig. In your top 10 hits, is the E745 strain present? Provide a
 screenshot of your BLAST results showing the top hits and clearly state which
 tig number you chose to search.
+
 4. Looking at the E745 strain hit from the BLAST search you just performed,
 what is the exact Accession Number and the Percentage Identity? Provide a
 screenshot that displays both of these values for your specific hit.
 
 
-5. SNP calling
+#### 5. SNP calling
 1. Explain the structure of a VCF file.
+
 2. How did you filter the VCF table?
+
 3. Which substitution type is the most common in your dataset?
+
 4. What is the transition/transversion ratio of your dataset?
-5. What does the SNP distribution look like across the reference genome? Do
-some regions have more SNPs than others? Why do you think that is?
+
+5. What does the SNP distribution look like across the reference genome? Do some regions have more SNPs than others? Why do you think that is?
 
 
-6. Evaluating antibiotic resistance potential
+#### 6. Evaluating antibiotic resistance potential
 1. How many antibiotics is the strain predicted to be resistant to? And sensitive?
-2. Which mutation in the gene gyrA confers resistance to nalidixic acid and
-ciprofloxacin? And in the gene parC?
+2. Which mutation in the gene gyrA confers resistance to nalidixic acid and ciprofloxacin? And in the gene parC?
 3. Which mapping method uses ResFinder?
-4. Why is it important to evaluate the antibiotic resistance potential of a bacterial
-strain?
+4. Why is it important to evaluate the antibiotic resistance potential of a bacterial strain?
 
 
-7. Identify essential genes for growth in human serum based on the Tn-Seq data
-analysis.
-1. How did the authors get the data from the Tn-Seq analysis? What type of
-data is it?
+#### 7. Identify essential genes for growth in human serum based on the Tn-Seq data analysis.
+1. How did the authors get the data from the Tn-Seq analysis? What type of data is it?
 2. What is the goal of the Tn-Seq analysis?
-3. Which genes seem to be important for E. faecium to grow in human serum?
-Attach a plot that supports your conclusion, analyze it and explain briefly your
-workflow.
+3. Which genes seem to be important for E. faecium to grow in human serum? Attach a plot that supports your conclusion, analyze it and explain briefly your workflow.
 
 
-8. Polishing the assembly with Illumina reads.
+#### 8. Polishing the assembly with Illumina reads.
 1. What types of corrections were made?
 2. How many corrections of each type were made?
-3. How did the quality of your genome change after polishing? (run QUAST to
-find out)
+3. How did the quality of your genome change after polishing? (run QUAST to find out)
 4. Why do we typically use Illumina reads for polishing?
-5. What does the polishing result tell you about the quality of your original
-assembly?
+5. What does the polishing result tell you about the quality of your original assembly?
