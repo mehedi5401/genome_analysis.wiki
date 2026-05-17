@@ -175,7 +175,33 @@ genome_analysis
 ### Day 5
 *  Step 8: Differential Expression check
 
-# Q/A
+### Result
+
+#### Differential expression analysis
+![](2026-05-18_01-47.png)
+
+1.
+Paper: Glucose is only free carbohydrate in serum
+Analysis: G: Carbohydrate transport & metabolism is upregulated
+
+2.
+Paper: Lower growth rate in serum vs BHI
+Analysis: J: Translation downregulated
+
+3.
+Non-essential pathways scaled back in serum
+I: Lipid transport & metabolism downregulated
+
+4.
+Paper: genes involved in the biosynthesis of purine and pyrimidine nucleotides (guaB, purA, pyrF, pyrK_2, purD,
+purH, purL, purQ, purC) 
+F: Nucleotide transport & metabolism upregulated
+
+5.
+Paper: Notably, a single prophage was expressed at higher levels during growth in serum than in rich medium
+L: Replication & repair upregulated
+
+# Discussion
 
 ### Reads quality control
 1. How is the quality of your data?
@@ -437,9 +463,11 @@ My result:
 Genes loaded: 3093 
 Samples loaded: 6 
 Genes after filtering: 2913 
-Total DE genes (padj < 0.05): 2296  ~ 78%
+Total DE genes (padj < 0.05): 2296 
 Upregulated in Serum (padj < 0.05, log2FC > 1): 631 
 Downregulated in Serum (padj < 0.05, log2FC < -1): 612 
+1243 genes expressed differently
+
 
 Paper:
 860 genes exhibited significantly
@@ -460,6 +488,7 @@ With: pajd< 0.001
 Total DE genes (padj < 0.001): 2019 
 Upregulated in Serum (padj < 0.001, log2FC > 1): 611 
 Downregulated in Serum (padj < 0.001, log2FC < -1): 583
+1194 genes differentially expressed
 
 Could be due to:
 - different assembly
