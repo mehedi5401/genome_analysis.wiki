@@ -765,14 +765,45 @@ Accession number:	CP014532.1
 #### 5. SNP calling
 1. Explain the structure of a VCF file.
 
+
+
+- three section:
+(a) at the top header lines contains information about the variant calling, all starts with ##
+(b) column header:
+#CHROM  POS  ID  REF  ALT  QUAL  FILTER  INFO  FORMAT  SAMPLE
+(c) data
+> tig00000001     1146    .       AGG     AGGG    146.258 PASS    INDEL;IDV=10;IMF=0.833333;DP=12;VDB=6.21196e-05;SGB=-0.676189;RPBZ=-2.1559;MQBZ=0;BQBZ=-2.28114;SCBZ=-1.4863;MQ0F=0;AC=2;AN=2;DP4=1,0,11,0;MQ=40       GT:PL:DP:SP:AD  1/1:173,20,0:12:0:1,11
+
+Key Columns:
+
+CHROM - Which contig the SNP is on
+POS- Position on that contig
+ID - SNP ID (. = no name)
+REF- Reference base at this position
+ALT- Alternative base in sample
+QUAL- Quality score of the call
+FILTER- Did it pass filters
+
 2. How did you filter the VCF table?
 
+> QUAL>30 && FORMAT/DP>10 && INFO/MQ>30
+
+The variants with phred quality score over 30, depth more than 10 reads and mapping quality over 30(99.9% confidencce) were kept.
+
 3. Which substitution type is the most common in your dataset?
+![](tctv.png)
+
+- Transition is most common
 
 4. What is the transition/transversion ratio of your dataset?
+Ti/Tv ratio:        1.27
+
 
 5. What does the SNP distribution look like across the reference genome? Do some regions have more SNPs than others? Why do you think that is?
 
+![](snp_unified.png)
+
+It shows the core chromosome is highly conserved while the genome carried on plasmids accumulates variation rapidly.
 
 #### 6. Evaluating antibiotic resistance potential
 1. How many antibiotics is the strain predicted to be resistant to? And sensitive?
