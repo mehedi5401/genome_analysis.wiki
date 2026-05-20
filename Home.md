@@ -711,6 +711,8 @@ sco:SCO3594     IBPFAHIO_03060  61.392  316     1.18e-146       413
 
 IBPFAHIO_03060  1461580.CCAS010000079_gene4234  8.08e-189       529.0   COG1052@1|root,COG1052@2|Bacteria,1TSZ6@1239|Firmicutes,4HH0S@91061|Bacilli,1ZHDC@1386|Bacillus     1239|Firmicutes CH      D-isomer specific 2-hydroxyacid dehydrogenase, NAD binding domain       ldhA    -       1.1.1.28   ko:K03778,ko:K18347      ko00620,ko01120,ko01502,ko02020,map00620,map01120,map01502,map02020     M00651  R00704  RC00044 ko00000,ko00001,ko00002,ko01000,ko01504     -       -       -       2-Hacid_dh,2-Hacid_dh_C
 
+Quick literature search suggested vanH is an essential gene, pathway is not functional without this gene.
+
 #### 4. Plasmid identification
 1. Based on your BLAST results, how many total plasmids did you identify in
 your E. faecium (canu) assembly? Assemblers sometimes break a single true
@@ -721,9 +723,27 @@ explain the analyses that you performed to prove these separate contigs
 actually belong to the same plasmid. Provide screenshots of your results to
 support your explanation.
 
+Found 2 plasmids
+
+tig00000005  gi|1850439835|ref|NZ_AP022823.1|  99.919  40013  Enterococcus
+tig00000004  gi|2073829839|ref|NZ_CP079881.1|  95.662  14734  Enterococcus
+tig00000008  gi|2073829839|ref|NZ_CP079881.1|  95.847  15428  Enterococcus
+tig00000006  gi|2073829839|ref|NZ_CP079881.1|  96.501  15013  Enterococcus
+
+
+tig00000004  →  NZ_CP079881.1  
+tig00000006  →  NZ_CP079881.1  
+tig00000008  →  NZ_CP079881.1  
+
+These are fragmented plasmid.
+
+![fractional plasmid screenshot](plasmid_fraction.png)
+
 2. Based on your (canu) assembly output, which specific contigs did you identify
 as circular plasmids? Please list their exact tig numbers and provide a
 screenshot of your terminal showing the circularity evidence.
+
+![circular contig](circular_contig.png)
 
 3. Select one of the circular contigs that you identified as a plasmid in Q2a. Run
 a BLAST search against Enterococcus faecium using the sequence from that
@@ -731,10 +751,16 @@ specific contig. In your top 10 hits, is the E745 strain present? Provide a
 screenshot of your BLAST results showing the top hits and clearly state which
 tig number you chose to search.
 
+tig00000008
+
+![](plasmid_blast_ncbi.png)
+
 4. Looking at the E745 strain hit from the BLAST search you just performed,
 what is the exact Accession Number and the Percentage Identity? Provide a
 screenshot that displays both of these values for your specific hit.
 
+Percent Identity:	99.75%
+Accession number:	CP014532.1
 
 #### 5. SNP calling
 1. Explain the structure of a VCF file.
