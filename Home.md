@@ -2,7 +2,7 @@
 
 *Enterococcus faecium* is a Gram-positive opportunistic pathogen and a leading cause of hospital-acquired bloodstream infections, particularly in immunocompromised patients. Understanding which genes allow it to survive and grow in human blood — a nutrient-restricted environment compared to standard laboratory media — is critical for developing effective treatments.
 
-This project reproduces and extends the analysis from [Zhang et al. (2017)](https://pubmed.ncbi.nlm.nih.gov/29162049/), which combined RNA-Seq and Tn-Seq to identify genes enabling *E. faecium* strain E745 to grow in human serum.
+This project reproduces the analysis from [Zhang et al. (2017)](https://pubmed.ncbi.nlm.nih.gov/29162049/), which combined RNA-Seq and Tn-Seq to identify genes enabling *E. faecium* strain E745 to grow in human serum.
 
 ## 1.1 Aim
 
@@ -34,6 +34,8 @@ To identify the genes that enable *E. faecium* to grow in human blood using comp
 | 6 | RNA-seq Mapping | BWA, SAMtools | Annotated genome + trimmed reads | BAM files |
 | 7 | Read Counting | HTSeq | BAM files | Count tables |
 | 8 | Differential Expression | DESeq2 | Count tables | DE gene list |
+| 9 | Tn-Seq Preprocessing | Custom trimming | Raw Tn-Seq reads | Trimmed, barcode-stripped reads |
+| 10 | Tn-Seq Analysis | Bowtie, DESeq2 | Trimmed Tn-Seq reads | Essential gene list |
 
 ## 2.3 Project Directory Structure
 
@@ -95,6 +97,7 @@ genome_analysis
 | Day 3 | RNA-seq mapping (BWA, SAMtools) |
 | Day 4 | Read counting (HTSeq) |
 | Day 5 | Differential expression analysis (DESeq2) |
+| Day 6 | Tn-Seq preprocessing and mapping (Bowtie); essential gene analysis (DESeq2) |
 
 ---
 
@@ -102,7 +105,7 @@ genome_analysis
 
 ## 3.1 Genome Assembly
 
-Raw PacBio long reads were assembled using **Canu** (v2.x), a long-read assembler designed for noisy single-molecule sequencing data. Canu performs three stages — correction, trimming, and assembly — to produce high-quality contigs. The genome size was estimated at ~2.8 Mbp based on the reference strain. For comparison, a second assembly was produced using **Flye**, and a hybrid assembly combining Illumina short reads and Nanopore long reads was generated with **SPAdes**.
+Raw PacBio long reads were assembled using **Canu** (v2.3), a long-read assembler designed for noisy single-molecule sequencing data. Canu performs three stages — correction, trimming, and assembly — to produce high-quality contigs. The genome size was estimated at ~2.8 Mbp based on the reference strain. For comparison, a second assembly was produced using **Flye**, and a hybrid assembly combining Illumina short reads and Nanopore long reads was generated with **SPAdes**.
 
 ## 3.2 Assembly Evaluation
 
@@ -114,7 +117,7 @@ The assembled genome was annotated using **Prokka**, with the genus set to *Ente
 
 ## 3.4 RNA-seq Quality Control & Trimming
 
-Raw RNA-seq reads (6 samples: 3 BHI replicates, 3 serum replicates) were quality-assessed using **FastQC** and summarised with **MultiQC**. Adapter sequences and low-quality bases were removed using **Trimmomatic** with the following parameters: `LEADING:3`, `TRAILING:3`, `SLIDINGWINDOW:4:15`, `MINLEN:36`. Post-trimming quality was verified with a second round of FastQC/MultiQC.
+Raw RNA-seq reads (6 samples: 3 BHI replicates, 3 serum replicates) were quality-assessed using **FastQC** and summarised with **MultiQC**. Adapter sequences and low-quality bases were removed using **Trimmomatic** with the following parameters: `LEADING:3` and `TRAILING:3` (remove leading/trailing bases below Q3 — extremely low quality); `SLIDINGWINDOW:4:15` (trim when average quality in a 4-base window drops below Q15, balancing read retention against accuracy); `MINLEN:36` (discard reads shorter than 36 bp, as most aligners require seed regions of ~20–30 bp for unique placement). Post-trimming quality was verified with a second round of FastQC/MultiQC.
 
 ## 3.5 RNA-seq Mapping & Read Counting
 
@@ -166,7 +169,7 @@ Trimmomatic was run with `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36`. Re
 
 ### Canu assembly statistics
 
-Canu processed 100,836 raw reads (533,813,323 bases; 190.64× coverage). After correction and trimming, 11,659 reads remained (95,118,747 bases; 33.97× coverage). The k-mer size was automatically set to 22. The final assembly produced:
+Canu processed 100,836 raw reads (533,813,323 bases; 190.64× coverage). After correction and trimming, 11,659 reads remained (95,118,747 bases; 33.97× coverage). The k-mer size was automatically set to 22. A k-mer is every possible substring of length k in the reads. Smaller k-mers offer better error tolerance and coverage depth but cause high collision rates in repetitive regions, leading to fragmented assemblies. Larger k-mers resolve repeats better and produce more contiguous assemblies, but a single sequencing error destroys the k-mer entirely and memory usage increases substantially. The final assembly produced:
 
 | Metric | Value |
 |--------|-------|
@@ -175,7 +178,7 @@ Canu processed 100,836 raw reads (533,813,323 bases; 190.64× coverage). After c
 | Bubbles | 1 (15,021 bp) |
 | Unassembled | 48 sequences (234,696 bp) |
 
-The read-length distribution shifted from left-skewed in raw reads (peak 1,000–1,554 bp) to normally distributed after correction (peak ~7,287–7,705 bp), confirming effective error correction. 835,324 overlaps were found for 11,659 reads; 89,177 reads had no overlaps.
+The read-length distribution shifted from left-skewed in raw reads (peak 1,000–1,554 bp) to normally distributed after correction (peak ~7,287–7,705 bp), confirming effective error correction. 835,324 overlaps were found for 11,659 reads; 89,177 reads had no overlaps. In the correction step, Canu finds overlapping reads and builds a consensus to fix sequencing errors. Reads with insufficient overlaps to be corrected are still retained uncorrected if they are long enough to span repetitive regions or provide coverage in low-depth areas that would otherwise create assembly gaps.
 
 ### Canu vs Flye
 

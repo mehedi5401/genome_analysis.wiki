@@ -1,0 +1,232 @@
+QUESTION TO ANSWER LOCATION MAP
+================================
+
+READS QUALITY CONTROL
+----------------------
+Q1.  How is the quality of your data?
+     -> 4.1 Genomic reads, RNA-seq reads, Tn-Seq reads subsections
+
+Q2.  What generates the FastQC "fails"? Can they cause problems downstream?
+     -> 4.1 RNA-seq reads — adapter content failure explained with downstream consequences
+
+
+READS PREPROCESSING
+--------------------
+Q3.  How many reads discarded after trimming?
+     -> 4.1 Trimming results — links to rna_seq_trim_stat page
+
+Q4.  How can trimming affect future analyses?
+     -> 4.1 Trimming results — >20M reads retained, sufficient depth noted
+
+Q5.  How is quality after trimming?
+     -> 4.1 Trimming results — adapter <5%, depth maintained
+
+Q6.  What quality thresholds chosen and why?
+     -> 3.4 — rationale for LEADING:3, TRAILING:3, SLIDINGWINDOW:4:15, MINLEN:36 inline
+
+
+GENOME ASSEMBLY
+----------------
+Q7.  What information from assembler plots/reports?
+     -> 4.2 Canu assembly statistics — read distributions, coverage, k-mer, overlap counts
+
+Q8.  What intermediate steps give informative output?
+     -> 4.2 — raw -> corrected -> trimmed read counts and coverage reported
+
+Q9.  How many contigs expected vs obtained?
+     -> 4.2 table (9 contigs from Canu) + 4.3 comparison (10 final contigs)
+
+Q10. Same result between assemblers? Differences and why?
+     -> 4.2 Hybrid assembly comparison table + link to canu_vs_flye page
+
+Q11. What are k-mers? Benefits/problems of choosing small or large k-mer?
+     -> 4.2 — k-mer size of 22 mentioned (automatically set by Canu).
+        Note: full explanation of what k-mers are and size trade-offs not present in the report.
+
+Q12. What does the read-correction step do?
+     -> 4.2 — correction output described: raw 100,836 reads -> corrected 11,659 reads,
+        read-length distribution shift from left-skewed to normally distributed confirms
+        effective error correction. Step mechanics not explicitly explained.
+
+
+ASSEMBLY EVALUATION
+--------------------
+Q13. How does your assembly compare to the reference?
+     -> 4.3 Comparison with reference — contig table, chromosome size difference (0.09%)
+
+Q14. Is your assembly better/worse than the public one?
+     -> 4.3 — more contiguous (fewer contigs, higher N50); conclusion restates advantage
+
+Extra 1. Which assembly is more suitable for downstream analyses and why?
+     -> 4.2 comparison table — PacBio (Canu) chosen because of greater continuity
+        (N50 2.76 Mbp vs 488 kbp). Fragmented assemblies cause RNA-seq reads spanning
+        contig boundaries to be discarded, making PacBio more appropriate.
+
+Extra 2. What is the size of the largest contig of each assembly?
+     -> 4.2 table — Illumina+Nanopore: 840,748 bp | PacBio: 2,762,475 bp
+
+Extra 3. Which assembly is more accurate?
+     -> 4.2 table — Illumina+Nanopore: 4 misassemblies (109,519 bp)
+                    PacBio: 6 misassemblies (269,557 bp)
+
+Extra 4. Compare total assembly length to expected genome size.
+     -> 4.2 table — Illumina+Nanopore: 3,134,737 bp | PacBio: 3,115,034 bp
+                    Reference: 3,168,410 bp
+
+BUSCO 1. Which BUSCO dataset and why?
+     -> 4.3 BUSCO — lactobacillales_odb10, because Enterococcus belongs to Lactobacillales
+
+BUSCO 2. Identify a fragmented BUSCO gene. Why fragmented?
+     -> 4.3 BUSCO — e.g. MnmE, Glycosyl transferase; reasons: split across contigs,
+        truncation, or sequencing errors
+
+BUSCO 3. Identify a multi-copy BUSCO gene. Copies and function?
+     -> 4.3 BUSCO — glycerol-3-phosphate (2 copies on tig00000001),
+        GMP-related gene split between tig00000001 and tig00000002
+
+BUSCO 4. How were alignments filtered for the synteny plot?
+     -> 4.3 MUMmerplot — delta-filter -r -q retains single best hit per position
+
+BUSCO 5. What rearrangements are visible in the synteny plot?
+     -> 4.3 MUMmerplot — one translocation observed (E745_vs_ref_dotplot_layout.png)
+
+Polish 1. What types of corrections were made?
+     -> 4.3 Assembly polishing — insertions and deletions
+
+Polish 2. How many corrections of each type?
+     -> 4.3 — 3 insertions, 263 deletions
+
+Polish 3. How did quality change after polishing?
+     -> 4.3 — 3,115,034 -> 3,115,191 bp; negligible change
+
+Polish 4. Why do we typically use Illumina reads for polishing?
+     -> NOT explicitly stated. Implied by Illumina's high base accuracy in 4.2 context.
+
+Polish 5. What does the polishing result tell you about the original assembly?
+     -> 4.3 — minimal corrections confirm original PacBio assembly was already high quality
+
+
+ANNOTATION
+-----------
+Q15. What feature types detected? Trust some over others?
+     -> 4.4 — CDS/tRNA/tmRNA counts; tRNA/tmRNA more reliable, CDS less certain
+
+Q16. How to evaluate quality of functional annotation?
+     -> 4.4 — hypothetical protein rate as quality metric; essential gene presence check
+
+Q17. How many features detected? Same as authors?
+     -> 4.4 — CDS: 3,093 | tRNA: 70 | tmRNA: 1
+
+Q18. How many hypothetical proteins? Why? How to fix?
+     -> 4.4 — 1,361 (44%) without genus DB -> 719 (23.2%) after enabling Enterococcus DB
+
+Anno 1. Investigate one EggNOG-annotated protein.
+     -> 4.4 pyrF case study — COG F, GO terms, KEGG ko00240, EC 4.1.1.23 table
+
+Anno 2. Vancomycin operon genes in EggNOG?
+     -> 4.4 Vancomycin resistance operon table — vanR, vanZ, vanS found;
+        vanHAX core genes not recovered; specialised DBs needed
+
+Anno 3. KEGG Mapper pathway completeness?
+     -> 4.4 — map01502 incomplete, vanH missing, BLAST found ldhA (61.4% identity),
+        literature confirms vanH essential so pathway non-functional
+
+
+PLASMID IDENTIFICATION
+-----------------------
+Plas 1. How many plasmids? Evidence of fragmented plasmid?
+     -> 4.3 Plasmid identification — 2 plasmids identified;
+        tig00000004, tig00000006, tig00000008 all match NZ_CP079881.1 (fragmented)
+
+Plas 2. Which contigs are circular plasmids?
+     -> 4.3 — circular_contig.png shows circularity evidence from Canu log
+
+Plas 3. BLAST of one circular contig — is E745 in top hits?
+     -> 4.3 — tig00000008 BLASTed; E745 confirmed in top hits (plasmid_blast_ncbi.png)
+
+Plas 4. Accession number and % identity for E745 hit?
+     -> 4.3 — CP014532.1 at 99.75% identity
+
+
+RNA-SEQ MAPPING & READ COUNTING
+---------------------------------
+Q19. What percentage of reads map back? Why?
+     -> 4.5 Mapping rates table — >98% all samples; unmapped reasons listed
+
+Q20. What do coverage differences mean?
+     -> 4.5 — high coverage = highly expressed; zero coverage = gaps or inactive genes
+
+Q21. Big differences between replicates?
+     -> 4.5 Coverage across replicates — histogram tables show consistent profiles
+
+Q22. Count distribution? Most genes expressed? Expression threshold?
+     -> 4.5 Read count distribution — histogram shown; CPM >= 1 threshold (>=25 raw counts
+        in a 25M read library)
+
+
+EXPRESSION ANALYSIS
+--------------------
+Q23. Results differ from paper? Why?
+     -> 4.6 DE results — comparison table; differences attributed to different assembly,
+        annotation, and mapping pipeline
+
+Q24. How do samples/replicates cluster?
+     -> 4.6 Sample clustering — PCA plot; PC1 captures 100% inter-group variance,
+        complete separation of BHI and serum
+
+Q25. How did you sort DE results? Why?
+     -> 4.6 DE results — sorted by padj to prioritise strongest statistical evidence
+
+Q26. Do you need normalisation? What against? Does DESeq2 do it?
+     -> 4.6 Normalisation — median-of-ratios method explained; DESeq2 confirmed to apply it
+
+Q27. How to increase statistical power?
+     -> 4.6 Statistical power — more replicates, higher depth, expression-informed filtering
+
+
+SNP CALLING
+------------
+SNP 1. Explain the structure of a VCF file.
+     -> 4.7 VCF file structure — three sections described + column table
+
+SNP 2. How was the VCF filtered?
+     -> 4.7 Filtering — QUAL>30 && FORMAT/DP>10 && INFO/MQ>30
+
+SNP 3. Most common substitution type?
+     -> 4.7 Results — transitions most common (tctv.png)
+
+SNP 4. Ti/Tv ratio?
+     -> 4.7 — Ti/Tv ratio: 1.27
+
+SNP 5. SNP distribution across genome?
+     -> 4.7 — snp_unified.png; chromosome conserved, plasmid regions variable
+
+
+ANTIBIOTIC RESISTANCE
+----------------------
+AR 1. How many antibiotics resistant/sensitive?
+     -> 4.8 ResFinder table — 6 resistant, 6 no resistance detected
+
+AR 2. gyrA and parC mutations?
+     -> 4.8 Quinolone resistance mutations — gyrA p.E87G (GAG->GGG) and parC p.S80I (AGC->ATC)
+
+AR 3. Which mapping method does ResFinder use?
+     -> 4.8 — BLAST stated
+
+AR 4. Why is it important to evaluate antibiotic resistance?
+     -> 4.8 — clinical importance: treatment guidance, patient isolation,
+        outbreak surveillance, drug development
+
+
+TN-SEQ
+-------
+TN 1. How did authors get the Tn-Seq data? What type of data?
+     -> 4.9 Experimental design — transposon library, competitive growth, junction sequencing
+
+TN 2. What is the goal of Tn-Seq?
+     -> 4.9 Experimental design — depletion in serum = essential gene;
+        enrichment = detrimental to serum growth
+
+TN 3. Which genes are important for serum growth?
+     -> 4.9 Essential genes — purine (purA, purH, purL, purQ, guaB) and
+        pyrimidine (pyrF, pyrK_2) biosynthesis genes; volcano plots shown
