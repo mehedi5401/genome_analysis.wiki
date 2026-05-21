@@ -134,7 +134,9 @@ Resistance genes were identified genome-wide using **ResFinder** (BLAST-based), 
 
 ## 3.9 Tn-Seq Analysis
 
-Tn-Seq data from Zhang et al. (2017) was used to identify genes essential for growth in human serum. The experimental design involved a pooled library of transposon insertion mutants grown competitively in BHI and serum. Transposon insertion sites were mapped from sequencing reads and insertion counts per gene were compared between conditions to compute fitness scores, identifying genes whose disruption impaired growth specifically in serum.
+Tn-Seq reads were trimmed to remove barcodes and truncated at the transposon junction, then mapped to the *E. faecium* E745 reference genome using **Bowtie** (v1.3), allowing zero mismatches and keeping only uniquely mapping reads. All 207,838 TA dinucleotide sites in the genome were used as the reference insertion landscape. Insertion counts per TA site were extracted from BAM files using a custom Python/pysam script, then summarised per gene. Reads mapping to the terminal 10% of each gene were discarded, as insertions there may not fully knock out gene function.
+
+Differential analysis was performed using **DESeq2**, comparing three BHI replicates against three replicates grown in human serum (or heat-inactivated serum). Log2 fold changes were shrunk using the apeglm method to stabilise estimates for genes with low counts. Genes were called essential for serum growth if they had an adjusted p-value < 0.05 and log2 fold change < −1 (>2-fold depletion in serum relative to BHI).
 
 ---
 
@@ -444,7 +446,11 @@ Zhang et al. (2017) constructed a saturating transposon insertion library in *E.
 
 ### Essential genes for serum growth
 
-*(Plot and gene list to be added)*
+| BHI vs Serum | BHI vs HSerum |
+|---|---|
+| ![](volcano_BHI_vs_Serum.png) | ![](volcano_BHI_vs_HSerum.png) |
+
+Genes required for *de novo* nucleotide biosynthesis are consistently essential in serum: purine pathway (*purA*, *purH*, *purL*, *purQ*, *guaB*) and pyrimidine pathway (*pyrF*, *pyrK_2*). Human serum contains negligible free nucleotides, so bacteria must synthesise their own. Zhang et al. (2017) validated these findings experimentally and showed *pyrK_2* mutants were attenuated in a zebrafish infection model, linking nucleotide biosynthesis directly to virulence.
 
 ---
 
@@ -452,4 +458,4 @@ Zhang et al. (2017) constructed a saturating transposon insertion library in *E.
 
 This project successfully reproduced the core genomic and transcriptomic analyses of *E. faecium* strain E745 from Zhang et al. (2017). A high-quality genome was assembled from PacBio long reads using Canu, yielding 10 contigs with an N50 of 2.76 Mbp — more contiguous than the original published assembly. Annotation identified 3,093 CDS, with the hypothetical protein rate reduced to 23% after applying the genus-specific database.
 
-RNA-seq analysis revealed strong transcriptional remodelling when *E. faecium* grows in human serum compared to BHI: upregulation of carbohydrate and nucleotide metabolism pathways and downregulation of translational machinery and lipid biosynthesis, consistent with adaptation to a nutrient-limited, slow-growth environment. The strain carries resistance determinants for six antibiotic classes, including the clinically critical VanHAX vancomycin resistance operon and fluoroquinolone resistance mutations in *gyrA* and *parC*. Tn-Seq analysis further identified genes specifically required for serum survival, complementing the RNA-seq findings at the functional level.
+RNA-seq analysis revealed strong transcriptional remodelling when *E. faecium* grows in human serum compared to BHI: upregulation of carbohydrate and nucleotide metabolism pathways and downregulation of translational machinery and lipid biosynthesis, consistent with adaptation to a nutrient-limited, slow-growth environment. The strain carries resistance determinants for six antibiotic classes, including the clinically critical VanHAX vancomycin resistance operon and fluoroquinolone resistance mutations in *gyrA* and *parC*. Tn-Seq analysis identified *de novo* nucleotide biosynthesis as essential for serum survival, with purine (*purA*, *purH*, *purL*, *purQ*, *guaB*) and pyrimidine (*pyrF*, *pyrK_2*) pathway genes among the most depleted mutants — consistent with the nucleotide-poor environment of human serum and validated experimentally by Zhang et al. (2017), who also demonstrated *pyrK_2* attenuation in a zebrafish infection model.
