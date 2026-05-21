@@ -807,20 +807,76 @@ It shows the core chromosome is highly conserved while the genome carried on pla
 
 #### 6. Evaluating antibiotic resistance potential
 1. How many antibiotics is the strain predicted to be resistant to? And sensitive?
+
+# Antimicrobial Class   WGS-predicted phenotype Match   Genetic background
+erythromycin    macrolide       Resistant       2       msr(C) (msr(C)_AY004350)
+ciprofloxacin   quinolone       Resistant       3
+tetracycline    tetracycline    No resistance   0
+gentamicin      aminoglycoside  Resistant       2       aac(6')-Ii (aac(6')-Ii_L12710)
+linezolid       oxazolidinone   No resistance   0
+teicoplanin     glycopeptide    Resistant       3       VanHAX (VanHAX_M97297)
+vancomycin      glycopeptide    Resistant       3       VanHAX (VanHAX_M97297)
+ampicillin      beta-lactam     Resistant       3
+quinupristin+dalfopristin       streptogramin a No resistance   0
+fosfomycin      fosfomycin      No resistance   0
+chloramphenicol amphenicol      No resistance   0
+tigecycline     tetracycline    No resistance   0
+
+6 Resistant
+0 Sensitive
+6 No resistance
+
 2. Which mutation in the gene gyrA confers resistance to nalidixic acid and ciprofloxacin? And in the gene parC?
+
+Mutation        Nucleotide change       Amino acid change       Resistance      PMID
+gyrA p.E87G     GAG -> GGG      E -> G  Nalidixic Acid, Ciprofloxacin   12373497
+parC p.S80I     AGC -> ATC      S -> I  Nalidixic Acid, Ciprofloxacin   12373497
+
+> PointFinder identified two point mutations conferring quinolone resistance in E745. In gyrA, a single nucleotide change (GAG→GGG) at codon 87 results in a Glutamic acid to Glycine substitution (p.E87G), disrupting the quinolone binding pocket of DNA gyrase. In parC, a nucleotide change (AGC→ATC) at codon 80 results in a Serine to Isoleucine substitution (p.S80I), altering the fluoroquinolone binding site of topoisomerase IV. Together these mutations confer high-level resistance to both nalidixic acid and ciprofloxacin, consistent with the Resistant phenotype predicted by ResFinder (PMID: 12373497).
+
 3. Which mapping method uses ResFinder?
+ResFinder usage blast under the hood.
+
 4. Why is it important to evaluate the antibiotic resistance potential of a bacterial strain?
+
+> Knowing which antibiotics work guides doctors to prescribe the right treatment and avoid ineffective drugs.
+Identifying a resistant strain like E745 allows hospitals to isolate patients quickly and prevent the infection spreading to others.
+Resistance genes can transfer between bacteria, so tracking them helps public health authorities monitor and contain outbreaks.
+Understanding resistance mechanisms at the molecular level helps researchers develop new antibiotics that can bypass or overcome existing resistance.
 
 
 #### 7. Identify essential genes for growth in human serum based on the Tn-Seq data analysis.
 1. How did the authors get the data from the Tn-Seq analysis? What type of data is it?
+
+- The researchers created thousands of bacterial mutants, each with a transposon randomly inserted into a different gene, essentially "knocking out" one gene per mutant.
+- They grew this mixed pool of mutants in either normal growth medium (BHI) or human serum, then extracted all the DNA.
+- They sequenced the DNA (not the whole DNA, rather small around Tnseq) to count how many of each mutant survived in each condition.
+
+
 2. What is the goal of the Tn-Seq analysis?
+To identify the essential genes for surviving. If a mutant became rare or disappeared in serum, it meant that gene was important for surviving in serum. If it thrived, that gene was actually holding the bacteria back.
+
 3. Which genes seem to be important for E. faecium to grow in human serum? Attach a plot that supports your conclusion, analyze it and explain briefly your workflow.
+
 
 
 #### 8. Polishing the assembly with Illumina reads.
 1. What types of corrections were made?
+Insertion and deletion
 2. How many corrections of each type were made?
+3 insertion
+263 deletion
 3. How did the quality of your genome change after polishing? (run QUAST to find out)
+Before polishing:
+  Contigs: 10
+  Total bases: 3115034
+After polishing:
+  Contigs: 10
+  Total bases: 3115191
+Almost same as original assembly
+
 4. Why do we typically use Illumina reads for polishing?
+Because of high accuracy.
+
 5. What does the polishing result tell you about the quality of your original assembly?
+The original assembly with pacbio was very close to good quality.
