@@ -457,7 +457,19 @@ Genes required for *de novo* nucleotide biosynthesis are consistently essential 
 
 ---
 
-# 5. Conclusion
+# 5. General Discussion
+
+The most interesting finding is that RNA-seq and Tn-Seq independently converged on nucleotide biosynthesis — two different methods agreeing on the same pathway makes the result much more convincing.
+
+The assembly quality surprised me: fewer contigs than the published assembly despite noisier PacBio reads, suggesting read length matters more than per-base accuracy for repeat resolution.
+
+23% hypothetical proteins remaining after annotation means some DE and essential genes still have no known function, limiting how far biological interpretation can go without experimental follow-up.
+
+The vancomycin analysis highlighted that general tools alone are not sufficient — *vanH* was only found through BLAST, not EggNOG. For resistance characterisation, specialised databases are necessary.
+
+Differences from the paper (~1,194 vs 860 DE genes) are expected given different tools and assembly. The overall biological picture is consistent.
+
+# 6. Conclusion
 
 This project successfully reproduced the core genomic and transcriptomic analyses of *E. faecium* strain E745 from Zhang et al. (2017). A high-quality genome was assembled from PacBio long reads using Canu, yielding 10 contigs with an N50 of 2.76 Mbp — more contiguous than the original published assembly. Annotation identified 3,093 CDS, with the hypothetical protein rate reduced to 23% after applying the genus-specific database.
 
