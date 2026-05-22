@@ -105,15 +105,15 @@ genome_analysis
 
 ## 3.1 Genome Assembly
 
-Raw PacBio long reads were assembled using **Canu** (v2.3), a long-read assembler designed for noisy single-molecule sequencing data. Canu performs three stages — correction, trimming, and assembly — to produce high-quality contigs. The genome size was estimated at ~2.8 Mbp based on the reference strain. For comparison, a second assembly was produced using **Flye**, and a hybrid assembly combining Illumina short reads and Nanopore long reads was generated with **SPAdes**.
+Raw PacBio long reads were assembled using **Canu** (v2.3), a long-read assembler. Canu performs three stages — correction, trimming, and assembly — to produce high-quality contigs. The genome size was estimated at ~2.8 Mbp based on the reference strain. For comparison, a second assembly was produced using **Flye**, and a hybrid assembly combining Illumina short reads and Nanopore long reads was generated with **SPAdes**.
 
 ## 3.2 Assembly Evaluation
 
-Assembly quality was assessed using three complementary tools. **QUAST** was used to report standard assembly statistics including contig count, total length, largest contig, and N50. **BUSCO** (database: `lactobacillales_odb10`) evaluated gene-space completeness by searching for conserved single-copy orthologs expected in the Lactobacillales order, to which *Enterococcus* belongs. Structural accuracy was assessed using **MUMmer**: the assembled contigs were aligned to the E745 reference genome (NCBI), filtered with `delta-filter -r -q` to retain only the best alignments, and visualised as a dot plot with `mummerplot`.
+Assembly quality was assessed using three complementary tools. **QUAST** was used to report standard assembly statistics including contig count, total length, largest contig, and N50. **BUSCO** (database: `lactobacillales_odb10`) evaluated gene-space completeness by searching for conserved single-copy orthologs expected in the Lactobacillales order, to which *Enterococcus* belongs. Synteny was assessed using **MUMmer**: the assembled contigs were aligned to the E745 reference genome (NCBI), filtered with `delta-filter -r -q` to retain only the highest identity and longest length alignment among the all possible alignments, and visualised as a dot plot with `mummerplot`.
 
 ## 3.3 Genome Annotation
 
-The assembled genome was annotated using **Prokka**, with the genus set to *Enterococcus* to enable use of the genus-specific protein database, reducing the proportion of hypothetical proteins. Functional annotation was further refined using **EggNOG-mapper**, which assigned COG categories, GO terms, KEGG pathway identifiers, and KEGG Orthology (KO) numbers to predicted coding sequences. Antibiotic resistance genes were identified using **ResFinder** and point mutations conferring quinolone resistance were detected with **PointFinder**.
+The assembled genome was annotated using **Prokka**, with the genus set to *Enterococcus* to enable use of the genus-specific protein database. Functional annotation was further refined using **EggNOG-mapper**, which assigned COG categories, GO terms, KEGG pathway identifiers, and KEGG Orthology (KO) numbers to predicted coding sequences. Antibiotic resistance genes were identified by comparing the annotated genome against a database of resistance genes using **ResFinder** and point mutations were detected with **PointFinder** which is built into **ResFinder**.
 
 ## 3.4 RNA-seq Quality Control & Trimming
 
@@ -125,7 +125,7 @@ Trimmed reads were aligned to the annotated *E. faecium* E745 genome using **BWA
 
 ## 3.6 Differential Expression Analysis
 
-Differential gene expression between serum and BHI conditions was analysed using **DESeq2** in R. Raw count tables from HTSeq were imported and size-factor normalisation was applied using DESeq2's median-of-ratios method. Genes with fewer than 10 counts across all samples were filtered prior to analysis. Differentially expressed genes were defined as those with an adjusted p-value < 0.05 and |log2 fold change| > 1. Results were ordered by adjusted p-value. COG functional enrichment of DE genes was assessed using the EggNOG annotations.
+Differential gene expression between serum and BHI conditions was analysed using **DESeq2** in R. Raw count tables from HTSeq were imported and size-factor normalisation was applied using DESeq2's median-of-ratios method due to due to different sequencing depth. Genes with fewer than 10 counts across all samples were filtered prior to analysis. Differentially expressed genes were defined as those with an adjusted p-value < 0.05 and |log2 fold change| > 1. Results were ordered by adjusted p-value. COG functional enrichment of DE genes was assessed using the EggNOG annotations.
 
 ## 3.7 SNP Calling
 
@@ -155,13 +155,13 @@ Illumina genomic reads passed all FastQC checks. PacBio reads had a median read 
 
 Raw RNA-seq data comprised 6 samples (3 BHI replicates, 3 serum replicates), each containing approximately 25 million 100 bp reads. Key observations: ~80% of reads were duplicates (expected for RNA-seq); GC content was ~45%; per-base Phred scores ranged from 30–40; and ~40% of reads in 8 of 12 samples contained adapter sequences, causing FastQC to fail the adapter content module. Per-base sequence content was balanced (~25% per base at most positions). These adapter sequences were removed by trimming before downstream analysis; retaining them risks read mis-alignment and loss of expression counts.
 
+### Trimmed RNA-seq reads
+
+Trimmomatic was run with `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36`. Retained reads exceeded 20 million per sample for both conditions, providing sufficient sequencing depth for downstream analysis. Adapter content dropped below 5% post-trimming. Full trimming statistics are in the [RNA-seq Trimming Statistics](rna_seq_trim_stat) page.
+
 ### Tn-Seq reads
 
 Tn-Seq reads had a median length of 51 bp and Phred quality > Q30. Per-base sequence content fluctuated in positions 1–9, consistent with the fixed transposon junction sequence, and stabilised from position 10 onward. No adapter content was detected.
-
-### Trimming results
-
-Trimmomatic was run with `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36`. Retained reads exceeded 20 million per sample for both conditions, providing sufficient sequencing depth for downstream analysis. Adapter content dropped below 5% post-trimming. Full trimming statistics are in the [RNA-seq Trimming Statistics](rna_seq_trim_stat) page.
 
 ---
 
@@ -173,12 +173,12 @@ Canu processed 100,836 raw reads (533,813,323 bases; 190.64× coverage). After c
 
 | Metric | Value |
 |--------|-------|
-| Contigs | 9 |
+| Contigs | 10 |
 | Total length | 3,104,245 bp |
 | Bubbles | 1 (15,021 bp) |
 | Unassembled | 48 sequences (234,696 bp) |
 
-The read-length distribution shifted from left-skewed in raw reads (peak 1,000–1,554 bp) to normally distributed after correction (peak ~7,287–7,705 bp), confirming effective error correction. 835,324 overlaps were found for 11,659 reads; 89,177 reads had no overlaps. In the correction step, Canu finds overlapping reads and builds a consensus to fix sequencing errors. Reads with insufficient overlaps to be corrected are still retained uncorrected if they are long enough to span repetitive regions or provide coverage in low-depth areas that would otherwise create assembly gaps.
+The read-length distribution shifted from left-skewed in raw reads (peak 1,000–1,554 bp) to normally distributed after correction (peak ~7,287–7,705 bp). 835,324 overlaps were found for 11,659 reads; 89,177 reads had no overlaps. In the correction step, Canu finds overlapping reads and builds a consensus to fix sequencing errors. Reads with insufficient overlaps to be corrected are still retained uncorrected if they are long enough to span repetitive regions or provide coverage in low-depth areas that would otherwise create assembly gaps.
 
 ### Canu vs Flye
 
@@ -465,7 +465,7 @@ The assembly quality surprised me: fewer contigs than the published assembly des
 
 23% hypothetical proteins remaining after annotation means some DE and essential genes still have no known function, limiting how far biological interpretation can go without experimental follow-up.
 
-The vancomycin analysis highlighted that general tools alone are not sufficient — *vanH* was only found through BLAST, not EggNOG. For resistance characterisation, specialised databases are necessary.
+The vancomycin analysis highlighted that general tools alone are not sufficient — *vanH* was only found through BLAST, not EggNOG.
 
 Differences from the paper (~1,194 vs 860 DE genes) are expected given different tools and assembly. The overall biological picture is consistent.
 
