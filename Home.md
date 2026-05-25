@@ -119,6 +119,8 @@ The assembled genome was annotated using **Prokka**, with the genus set to *Ente
 
 Raw RNA-seq reads (6 samples: 3 BHI replicates, 3 serum replicates) were quality-assessed using **FastQC** and summarised with **MultiQC**. Adapter sequences and low-quality bases were removed using **Trimmomatic** with the following parameters: `LEADING:3` and `TRAILING:3` (remove leading/trailing bases below Q3 — extremely low quality); `SLIDINGWINDOW:4:15` (trim when average quality in a 4-base window drops below Q15, balancing read retention against accuracy); `MINLEN:36` (discard reads shorter than 36 bp, as most aligners require seed regions of ~20–30 bp for unique placement). Post-trimming quality was verified with a second round of FastQC/MultiQC.
 
+*q4-6*
+
 ## 3.5 RNA-seq Mapping & Read Counting
 
 Trimmed reads were aligned to the annotated *E. faecium* E745 genome using **BWA-MEM**. Alignments were processed and sorted with **SAMtools**, and mapping statistics were obtained with `samtools flagstat`. Read counts per gene were generated using **HTSeq-count** in union mode, using the Prokka-generated GFF annotation as the feature reference.
@@ -151,17 +153,25 @@ Differential analysis was performed using **DESeq2**, comparing three BHI replic
 
 Illumina genomic reads passed all FastQC checks. PacBio reads had a median read length of ~4 kb, GC content of ~40%, and an approximate Q10 quality score (~90% base accuracy), with ~10% adapter content and no N bases. Each of the 6 PacBio files contained approximately 20,000 reads. Nanopore quality assessment was not performed.
 
+*q4-1*
+
 ### RNA-seq reads
 
 Raw RNA-seq data comprised 6 samples (3 BHI replicates, 3 serum replicates), each containing approximately 25 million 100 bp reads. Key observations: ~80% of reads were duplicates (expected for RNA-seq); GC content was ~45%; per-base Phred scores ranged from 30–40; and ~40% of reads in 8 of 12 samples contained adapter sequences, causing FastQC to fail the adapter content module. Per-base sequence content was balanced (~25% per base at most positions). These adapter sequences were removed by trimming before downstream analysis; retaining them risks read mis-alignment and loss of expression counts.
+
+*q4-1, q4-2*
 
 ### Trimmed RNA-seq reads
 
 Trimmomatic was run with `LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36`. Retained reads exceeded 20 million per sample for both conditions, providing sufficient sequencing depth for downstream analysis. Adapter content dropped below 5% post-trimming. Full trimming statistics are in the [RNA-seq Trimming Statistics](rna_seq_trim_stat) page.
 
+*q4-3, q4-4, q4-5*
+
 ### Tn-Seq reads
 
 Tn-Seq reads had a median length of 51 bp and Phred quality > Q30. Per-base sequence content fluctuated in positions 1–9, consistent with the fixed transposon junction sequence, and stabilised from position 10 onward. No adapter content was detected.
+
+*q4-1*
 
 ---
 
@@ -180,9 +190,13 @@ Canu processed 100,836 raw reads (533,813,323 bases; 190.64× coverage). After c
 
 The read-length distribution shifted from left-skewed in raw reads (peak 1,000–1,554 bp) to normally distributed after correction (peak ~7,287–7,705 bp). 835,324 overlaps were found for 11,659 reads; 89,177 reads had no overlaps. In the correction step, Canu finds overlapping reads and builds a consensus to fix sequencing errors. Reads with insufficient overlaps to be corrected are still retained uncorrected if they are long enough to span repetitive regions or provide coverage in low-depth areas that would otherwise create assembly gaps.
 
+*q4-7, q4-8, q4-9, q4-11, q4-12*
+
 ### Canu vs Flye
 
 Different assemblers produced different results due to their distinct algorithms and graph representations. The full comparison is available on the [Canu vs Flye](canu_vs_flye) page.
+
+*q4-10*
 
 ### Hybrid assembly (SPAdes: Illumina + Nanopore)
 
@@ -196,6 +210,8 @@ Different assemblers produced different results due to their distinct algorithms
 | Misassembled length | 109,519 bp | 269,557 bp |
 
 The PacBio assembly is more contiguous (N50 ~2.76 Mbp vs ~488 kbp), which is important for RNA-seq mapping — fragmented assemblies cause reads spanning contig boundaries to be discarded. The hybrid assembly has fewer misassemblies, owing to the high base accuracy of Illumina reads. For downstream RNA-seq analysis, the PacBio Canu assembly was used.
+
+*q5.1-1, q5.1-2, q5.1-3, q5.1-4*
 
 ---
 
@@ -220,9 +236,13 @@ The published assembly used the Celera Assembler (overlap–layout–consensus) 
 
 The largest contig (tig00000001, 2,762,475 bp) differs from the reference chromosome by only 2,535 bp (0.09%). The smaller contigs (199.3 kbp down to 4.2 kbp) likely represent plasmids. Fewer contigs were obtained than the reference because Canu uses long-read bridging to span repetitive regions that caused the Celera Assembler to break contigs; this results in a more contiguous but slightly lower-count assembly.
 
+*q4-13, q4-14*
+
 ### BUSCO
 
 The `lactobacillales_odb10` database was used because *Enterococcus* belongs to the order Lactobacillales. Five BUSCO genes were fragmented (e.g., tRNA modification GTPase MnmE, Glycosyl transferase family 1), likely due to partial matches split across contigs, truncation during assembly, or sequencing errors within the gene body. Several genes appeared as multi-copy (e.g., glycerol-3-phosphate metabolism genes present twice on tig00000001, and a GMP-related gene split between tig00000001 and tig00000002), consistent with known paralogs or plasmid-borne copies.
+
+*q5.2-1, q5.2-2, q5.2-3*
 
 ### MUMmerplot (synteny)
 
@@ -230,9 +250,13 @@ Alignments were filtered with `delta-filter -r -q` to retain only the single bes
 
 ![](E745_vs_ref_dotplot_layout.png)
 
+*q5.2-4, q5.2-5*
+
 ### Assembly polishing
 
 The Canu assembly was polished using Illumina reads, correcting 3 insertions and 263 deletions. Total bases changed from 3,115,034 to 3,115,191 bp — a negligible difference confirming the original PacBio assembly was already of high quality.
+
+*q5.8-1, q5.8-2, q5.8-3, q5.8-5*
 
 ### Plasmid identification
 
@@ -248,6 +272,8 @@ A BLAST search of tig00000008 against *E. faecium* confirmed the presence of the
 
 ![BLAST results](plasmid_blast_ncbi.png)
 
+*q5.4-1, q5.4-2, q5.4-3, q5.4-4*
+
 ---
 
 ## 4.4 Genome Annotation
@@ -255,6 +281,8 @@ A BLAST search of tig00000008 against *E. faecium* confirmed the presence of the
 Prokka predicted 3,093 CDS, 70 tRNA, and 1 tmRNA. tRNA and tmRNA predictions are highly reliable as they match both sequence and structural features; tRNA relies on well-validated RNA structure models, and tmRNA is typically present as a single copy per bacterium. CDS predictions are less certain — genes without database matches are annotated as "hypothetical protein."
 
 Initial annotation without the genus-specific database assigned 1,361 hypothetical proteins (44%). After enabling the *Enterococcus* genus database, this dropped to 719 (23.2%), with 2,374 named proteins out of 3,093 total. Annotation quality can be further assessed by checking for the presence of essential housekeeping genes.
+
+*q4-15, q4-16, q4-17, q4-18*
 
 ### EggNOG functional annotation — case study: *pyrF*
 
@@ -271,6 +299,8 @@ Gene IBPFAHIO_00440 encodes *pyrF*, an orotidine-5'-monophosphate (OMP) decarbox
 
 This gene is essential for nucleotide synthesis and is highly conserved across all bacteria.
 
+*q5.3-1*
+
 ### Vancomycin resistance operon
 
 EggNOG identified five vancomycin resistance-related loci:
@@ -286,6 +316,8 @@ EggNOG identified five vancomycin resistance-related loci:
 The core *vanHAX* resistance genes were not fully recovered from EggNOG alone. KEGG Mapper (pathway map01502) revealed the pathway is incomplete — *vanH* is absent from the EggNOG output. A BLAST search identified IBPFAHIO_03060 (*ldhA*) as the best hit (61.4% identity), but literature confirms *vanH* is essential for the pathway to function. Specialised resistance databases (e.g., CARD, ResFinder) are required to fully characterise the operon.
 
 ![Vancomycin resistance pathway](map01502_20260517_004047.png)
+
+*q5.3-2, q5.3-3*
 
 ---
 
@@ -306,6 +338,8 @@ Reads mapped to the assembled genome at >98% for all samples:
 
 The ~1.5–1.7% of unmapped reads likely originate from assembly gaps, unassembled regions, highly repetitive sequences, or reads with too many sequencing errors. High coverage regions correspond to highly expressed genes; zero-coverage regions indicate assembly gaps or completely inactive genes under the tested conditions.
 
+*q4-19, q4-20*
+
 ### Coverage across replicates
 
 Replicates showed consistent coverage profiles within each condition, confirming experimental reproducibility:
@@ -320,6 +354,8 @@ Replicates showed consistent coverage profiles within each condition, confirming
 |---|---|---|
 | ![](genome_coverage_histogram72) | ![](genome_coverage_histogram73) | ![](genome_coverage_histogram74) |
 
+*q4-21*
+
 ### Read count distribution
 
 The per-gene count histogram shows most genes have low to zero counts, with a small subset being highly expressed — a typical RNA-seq distribution:
@@ -327,6 +363,8 @@ The per-gene count histogram shows most genes have low to zero counts, with a sm
 ![](ERR1797969_count_histogram.png)
 
 A gene is considered expressed when its counts per million (CPM) ≥ 1. For a library of 25 million reads, this corresponds to ≥25 raw counts per gene.
+
+*q4-22*
 
 ---
 
@@ -338,9 +376,13 @@ PCA of normalised counts shows complete separation of BHI and serum samples alon
 
 ![](2026-05-15_17-30.png)
 
+*q4-24*
+
 ### Normalisation
 
 Samples had different sequencing depths (e.g., Serum_3: 26,016,619 reads; BHI_3: 22,118,508 reads). DESeq2 applied median-of-ratios normalisation: for each gene, a size factor is computed as the ratio of its count to the geometric mean of that gene across all samples; the per-sample size factor is the median of these ratios across all genes. This corrects for depth without distorting the true expression signal.
+
+*q4-26*
 
 ### DE results
 
@@ -352,6 +394,8 @@ Samples had different sequencing depths (e.g., Serum_3: 26,016,619 reads; BHI_3:
 Zhang et al. (2017) reported 860 DE genes at q < 0.001 and fold change > 2. Our analysis at the equivalent threshold (padj < 0.001, |log2FC| > 1) yielded 1,194 DE genes. Differences likely arise from using a different assembly, annotation pipeline, and mapping tool compared to the original study.
 
 Results were sorted by adjusted p-value to prioritise genes with the strongest statistical evidence (`res <- res[order(res$padj), ]`).
+
+*q4-23, q4-25*
 
 ### COG enrichment
 
@@ -371,6 +415,8 @@ Key enrichment findings consistent with the paper:
 
 Power could be increased by adding more biological replicates, increasing sequencing depth, or using expression-informed filtering (retaining genes with consistent baseline expression across samples rather than applying a fixed count cutoff).
 
+*q4-27*
+
 ---
 
 ## 4.7 SNP Calling
@@ -389,9 +435,13 @@ A VCF file has three sections: (a) metadata header lines beginning with `##`; (b
 | FILTER | PASS or failure reason |
 | INFO | Depth, allele frequency, mapping quality, etc. |
 
+*q5.5-1*
+
 ### Filtering
 
 Variants were retained if `QUAL > 30 && FORMAT/DP > 10 && INFO/MQ > 30`, requiring ≥99.9% call confidence, ≥10× read depth, and ≥99.9% mapping confidence.
+
+*q5.5-2*
 
 ### Results
 
@@ -404,6 +454,8 @@ Transitions were the most frequent substitution type, consistent with the known 
 The SNP distribution across the genome shows the core chromosome is highly conserved while plasmid-borne regions accumulate variation more rapidly:
 
 ![](snp_unified.png)
+
+*q5.5-3, q5.5-4, q5.5-5*
 
 ---
 
@@ -428,6 +480,8 @@ The SNP distribution across the genome shows the core chromosome is highly conse
 
 **6 resistant, 6 no resistance detected.** ResFinder uses BLAST internally to screen the whole genome against its curated resistance gene database.
 
+*q5.6-1, q5.6-3*
+
 ### Quinolone resistance mutations (PointFinder)
 
 Two point mutations confer high-level fluoroquinolone resistance:
@@ -439,6 +493,8 @@ Together these mutations confer resistance to both nalidixic acid and ciprofloxa
 
 Characterising antibiotic resistance is clinically critical: it guides targeted treatment, enables rapid patient isolation to prevent nosocomial spread, supports outbreak surveillance, and informs the development of next-generation antibiotics.
 
+*q5.6-2, q5.6-4*
+
 ---
 
 ## 4.9 Tn-Seq Analysis
@@ -447,6 +503,8 @@ Characterising antibiotic resistance is clinically critical: it guides targeted 
 
 Zhang et al. (2017) constructed a saturating transposon insertion library in *E. faecium* E745 — a pool of thousands of mutants each with a transposon disrupting a different gene. The mixed pool was grown competitively in BHI or human serum. After growth, genomic DNA was extracted and transposon–chromosome junctions were sequenced (~51 bp reads) to count how many of each mutant survived. Genes whose mutants were depleted in serum relative to BHI are essential for serum survival; genes whose mutants were enriched were detrimental to growth in serum.
 
+*q5.7-1, q5.7-2*
+
 ### Essential genes for serum growth
 
 | BHI vs Serum | BHI vs HSerum |
@@ -454,6 +512,8 @@ Zhang et al. (2017) constructed a saturating transposon insertion library in *E.
 | ![](volcano_BHI_vs_Serum.png) | ![](volcano_BHI_vs_HSerum.png) |
 
 Genes required for *de novo* nucleotide biosynthesis are consistently essential in serum: purine pathway (*purA*, *purH*, *purL*, *purQ*, *guaB*) and pyrimidine pathway (*pyrF*, *pyrK_2*). Human serum contains negligible free nucleotides, so bacteria must synthesise their own. Zhang et al. (2017) validated these findings experimentally and showed *pyrK_2* mutants were attenuated in a zebrafish infection model, linking nucleotide biosynthesis directly to virulence.
+
+*q5.7-3*
 
 ---
 
